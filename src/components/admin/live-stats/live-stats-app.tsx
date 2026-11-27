@@ -21,9 +21,12 @@ import { Dialog, DialogClose, DialogContent } from "@/components/ui/dialog";
 import { appendEvents, emptyLiveLine, sumPlayedPoints } from "@/lib/live-stats/form-data";
 import { eventsForOpponentEdit } from "@/lib/live-stats/event-log";
 import { clientStateFromSnapshot } from "@/lib/live-stats/initial-state";
+import { endPeriodLabel, periodButtonPeriod, periodName } from "@/lib/live-stats/periods";
 import type { LiveGameSnapshot } from "@/lib/live-stats/types";
 import { haptic } from "@/lib/utils/haptics";
 import type { Game, Player } from "@/types/domain";
+
+const PERIOD_END_COOLDOWN_MS = 2000;
 
 export function LiveStatsApp({
   game,
@@ -175,6 +178,29 @@ export function LiveStatsApp({
     });
   };
 
+  // The quarter/overtime the scorer closes with the button. A decided Q4 (or overtime) is closed by Finish game instead.
+  const periodToEnd = isLive ? periodButtonPeriod(state.periodEnds, state.teamScore, state.opponentScore) : null;
+  // A double tap must not close the next period right after the one just closed.
+  const periodEndLock = useRef(false);
+  const onEndPeriod = () => {
+    if (demo) {
+      toast.error(he.admin.liveStats.demoBlocked);
+      return;
+    }
+    if (periodToEnd === null || periodEndLock.current) return;
+    periodEndLock.current = true;
+    window.setTimeout(() => {
+      periodEndLock.current = false;
+    }, PERIOD_END_COOLDOWN_MS);
+    haptic([25, 40, 25]);
+    const name = periodName(periodToEnd);
+    recordChange({
+      ...state,
+      periodEnds: [...state.periodEnds, { period: periodToEnd, teamScore: state.teamScore, opponentScore: state.opponentScore }],
+    });
+    toast.success(he.admin.liveStats.periodEnded(name, state.teamScore, state.opponentScore));
+  };
+
   const scoringDisabled = demo || readOnly || !isLive;
 
   // Haptics / tap pop live on the scoring controls (player panel + opponent), not here —
@@ -257,6 +283,12 @@ export function LiveStatsApp({
 
           {isLive ? (
             <>
+              {periodToEnd !== null ? (
+                <Button type="button" variant="outline" size="lg" className="w-full" disabled={demo} onClick={onEndPeriod}>
+                  {endPeriodLabel(periodToEnd)}
+                </Button>
+              ) : null}
+
               <details className="group rounded-(--radius-card) border border-border bg-surface-2">
                 <summary className="cursor-pointer list-none px-4 py-3 text-sm font-bold">
                   {he.admin.liveStats.manageRoster} ({state.playedPlayerIds.length})

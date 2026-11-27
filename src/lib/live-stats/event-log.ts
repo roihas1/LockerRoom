@@ -4,8 +4,8 @@ import type { LiveStatField } from "./types";
 
 /** One scorer tap (or manual edit chunk) waiting to be written as play-by-play. */
 export type PendingLiveEvent =
-  | { id: string; op: "insert"; playerId: number | null; kind: GameEventKind; value: number }
-  | { id: string; op: "remove"; playerId: number | null; kind: GameEventKind; amount: number };
+  | { id: string; op: "insert"; playerId: number | null; kind: GameEventKind; value: number; period?: number | null }
+  | { id: string; op: "remove"; playerId: number | null; kind: GameEventKind; amount: number; period?: number | null };
 
 export function pendingEventId(): string {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`;
@@ -76,8 +76,8 @@ export function eventLogToDiff(log: PendingLiveEvent[]): Pick<SnapshotDiff, "ins
   const inserts: EventInsert[] = [];
   const removals: EventRemoval[] = [];
   for (const e of log) {
-    if (e.op === "insert") inserts.push({ playerId: e.playerId, kind: e.kind, value: e.value });
-    else removals.push({ playerId: e.playerId, kind: e.kind, amount: e.amount });
+    if (e.op === "insert") inserts.push({ playerId: e.playerId, kind: e.kind, value: e.value, period: e.period ?? null });
+    else removals.push({ playerId: e.playerId, kind: e.kind, amount: e.amount, period: e.period ?? null });
   }
   return { inserts, removals };
 }

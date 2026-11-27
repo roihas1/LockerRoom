@@ -5,7 +5,7 @@ import { he } from "@/config/strings";
 import type { FeedItem, Media } from "@/types/domain";
 import { isRoastPost, parseRoastBody } from "@/lib/fun/roasts";
 import { toReactionCounts } from "@/lib/reactions";
-import { toAward, toCoach, toExercise, toGame, toGameEvent, toMedia, toPlayer, toPost, toSeason, toStatLine, toTeam } from "./mappers";
+import { toAward, toCoach, toExercise, toGame, toGameEvent, toGamePeriod, toMedia, toPlayer, toPost, toSeason, toStatLine, toTeam } from "./mappers";
 import type { DataSource } from "./types";
 
 type Client = SupabaseClient<Database>;
@@ -112,6 +112,13 @@ export function createSupabaseSource(client: Client, { includeDrafts = false } =
 
     async getGameLines(gameId) {
       return must(await client.from("player_game_stats").select("*").eq("game_id", gameId)).map(toStatLine);
+    },
+
+    async getGamePeriods(gameId) {
+      // Throws on error on purpose: the admin screen saves what it reads back, so a failed read must never look empty.
+      return must(
+        await client.from("game_periods").select("*").eq("game_id", gameId).order("period", { ascending: true }),
+      ).map(toGamePeriod);
     },
 
     async getGameEvents(gameId, limit) {

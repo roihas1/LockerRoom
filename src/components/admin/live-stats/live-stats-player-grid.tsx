@@ -5,6 +5,14 @@ import { cn } from "@/lib/utils/cn";
 import type { LiveStatsClientState } from "@/lib/live-stats/form-data";
 import type { Player } from "@/types/domain";
 
+/** Jersey ascending; players without a number go last, then by name. */
+function byJersey(a: Player, b: Player): number {
+  if (a.jerseyNumber == null && b.jerseyNumber == null) return a.name.localeCompare(b.name, "he");
+  if (a.jerseyNumber == null) return 1;
+  if (b.jerseyNumber == null) return -1;
+  return a.jerseyNumber - b.jerseyNumber || a.name.localeCompare(b.name, "he");
+}
+
 /** Four compact cells per row: names stay visible together with the stat controls, even with a full roster. */
 export function LiveStatsPlayerGrid({
   players,
@@ -17,7 +25,7 @@ export function LiveStatsPlayerGrid({
   selectedId: number | null;
   onSelect: (playerId: number) => void;
 }) {
-  const playedPlayers = players.filter((p) => state.playedPlayerIds.includes(p.id));
+  const playedPlayers = players.filter((p) => state.playedPlayerIds.includes(p.id)).slice().sort(byJersey);
   if (playedPlayers.length === 0) return null;
 
   return (
@@ -33,16 +41,16 @@ export function LiveStatsPlayerGrid({
                 aria-pressed={selected}
                 onClick={() => onSelect(p.id)}
                 className={cn(
-                  "flex min-h-[3.25rem] w-full flex-col items-center justify-center gap-0.5 rounded-xl border-2 bg-surface-2 px-1 py-1 transition-colors active:scale-[0.98]",
+                  "flex min-h-13 w-full flex-col items-center justify-center gap-0.5 rounded-xl border-2 bg-surface-2 px-1 py-1.5 transition-colors active:scale-[0.98]",
                   selected ? "border-team bg-team/10" : "border-border hover:border-team/50",
                 )}
               >
-                <span className="flex items-baseline gap-1.5 leading-none">
-                  <span className="num text-base font-black">{p.jerseyNumber ?? "–"}</span>
-                  <span className="num text-[11px] font-semibold text-muted">{points}</span>
-                </span>
-                <span data-user-content className="w-full truncate text-center text-[11px] leading-tight font-medium">
+                <span data-user-content className="w-full truncate text-center text-sm font-bold leading-tight">
                   {p.name}
+                </span>
+                <span className="flex items-baseline gap-1 leading-none text-muted">
+                  <span className="num text-xs font-semibold">{p.jerseyNumber ?? "–"}</span>
+                  <span className="num text-[0.65rem] font-medium">{points}</span>
                 </span>
               </button>
             </li>

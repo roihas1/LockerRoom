@@ -23,6 +23,7 @@ export function createCachedPublicSource(source: DataSource): DataSource {
     ["public", "game-events"],
     opts,
   );
+  const getGamePeriods = unstable_cache((gameId: number) => source.getGamePeriods(gameId), ["public", "game-periods"], opts);
   const getPlayerPointsEvents = unstable_cache(
     (playerId: number, gameIdsKey: string) =>
       source.getPlayerPointsEvents(
@@ -104,6 +105,7 @@ export function createCachedPublicSource(source: DataSource): DataSource {
     getGameDetail,
     getGameLines,
     getGameEvents: (gameId, limit) => getGameEvents(gameId, limit),
+    getGamePeriods: (gameId) => getGamePeriods(gameId),
     getPlayerPointsEvents: (playerId, gameIds) =>
       getPlayerPointsEvents(playerId, [...gameIds].sort((a, b) => a - b).join(",")),
     getSeasonStatLines,

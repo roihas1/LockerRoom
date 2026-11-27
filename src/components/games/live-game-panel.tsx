@@ -6,7 +6,7 @@ import { EmptyState } from "@/components/common/empty-state";
 import { ScoreBoard } from "@/components/common/scoreboard";
 import { SectionHeader } from "@/components/common/section-header";
 import { he } from "@/config/strings";
-import type { Game, GameEvent, Player, StatLine, Team } from "@/types/domain";
+import type { Game, GameEvent, GamePeriod, Player, StatLine, Team } from "@/types/domain";
 import { BoxScoreTable } from "./box-score-table";
 import { LiveGameSubscriber } from "./live-game-subscriber";
 import { PlayByPlay } from "./play-by-play";
@@ -17,6 +17,7 @@ export type LiveGamePayload = {
   lines: StatLine[];
   events: GameEvent[];
   players: Player[];
+  periods: GamePeriod[];
 };
 
 /**
@@ -49,6 +50,7 @@ export function LiveGamePanel({
   const [lines, setLines] = useState(initial.lines);
   const [events, setEvents] = useState(initial.events);
   const [players, setPlayers] = useState(initial.players);
+  const [periods, setPeriods] = useState(initial.periods);
 
   const onRefresh = useCallback(async () => {
     try {
@@ -64,6 +66,7 @@ export function LiveGamePanel({
       setLines(data.lines);
       setEvents(data.events);
       setPlayers(data.players);
+      setPeriods(data.periods);
     } catch {
       // Keep last good snapshot; poll / next Realtime event will retry.
     }
@@ -82,7 +85,7 @@ export function LiveGamePanel({
       </header>
       <section>
         <SectionHeader title={he.live.playByPlay} icon={<span aria-hidden>🔴</span>} />
-        <PlayByPlay events={events} players={players} />
+        <PlayByPlay events={events} players={players} periods={periods} />
       </section>
       {afterPlayByPlay}
       <section>

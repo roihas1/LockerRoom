@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { applyEventDiff } from "./apply-events";
 import type { SnapshotDiff } from "./diff";
 
-type Ev = { id: number; game_id: number; player_id: number | null; kind: string; value: number };
+type Ev = { id: number; game_id: number; player_id: number | null; kind: string; value: number; period?: number | null };
 type Filter = (r: Record<string, unknown>) => boolean;
 
 /** Minimal game_events stand-in that records every query so batching can be asserted. */
@@ -172,6 +172,33 @@ describe("applyEventDiff", () => {
 
     expect(ok).toBe(false);
     expect(errorSpy).toHaveBeenCalled();
+  });
+
+  it("tags new events with the quarter they happened in", async () => {
+    const f = fakeClient([]);
+
+    await applyEventDiff(f.client, 1, diff({ inserts: [{ playerId: 1, kind: "points", value: 2, period: 2 }] }));
+
+    expect(f.events()[0]).toMatchObject({ player_id: 1, value: 2, period: 2 });
+  });
+
+  it("takes back the quarter being corrected before the newer events of another quarter", async () => {
+    const f = fakeClient([
+      { id: 1, game_id: 1, player_id: 1, kind: "points", value: 2, period: 1 },
+      { id: 2, game_id: 1, player_id: 1, kind: "points", value: 2, period: 2 },
+    ]);
+
+    await applyEventDiff(f.client, 1, diff({ removals: [{ playerId: 1, kind: "points", amount: 2, period: 1 }] }));
+
+    expect(f.events().map((e) => e.id)).toEqual([2]);
+  });
+
+  it("keeps the quarter when it re-inserts the part of an event it did not take back", async () => {
+    const f = fakeClient([{ id: 1, game_id: 1, player_id: 1, kind: "points", value: 3, period: 2 }]);
+
+    await applyEventDiff(f.client, 1, diff({ removals: [{ playerId: 1, kind: "points", amount: 1, period: 2 }] }));
+
+    expect(f.events()).toEqual([expect.objectContaining({ value: 2, period: 2 })]);
   });
 
   it("never throws into the live save", async () => {

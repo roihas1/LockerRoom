@@ -4,6 +4,7 @@ import type {
   CoachRow,
   ExerciseRow,
   GameEventRow,
+  GamePeriodRow,
   GameRow,
   MediaRow,
   PlayerGameStatRow,
@@ -12,7 +13,7 @@ import type {
   SeasonRow,
   TeamRow,
 } from "@/types/database";
-import type { Award, Coach, Exercise, Game, GameEvent, Media, Player, Post, Season, StatLine, Team } from "@/types/domain";
+import type { Award, Coach, Exercise, Game, GameEvent, GamePeriod, Media, Player, Post, Season, StatLine, Team } from "@/types/domain";
 
 export type MediaLookup = (id: string | null) => Media | null;
 
@@ -149,7 +150,18 @@ export function toGameEvent(row: GameEventRow): GameEvent {
     playerId: row.player_id,
     kind: row.kind,
     value: row.value,
+    period: row.period ?? null,
     createdAt: row.created_at,
+  };
+}
+
+export function toGamePeriod(row: GamePeriodRow): GamePeriod {
+  return {
+    gameId: row.game_id,
+    period: row.period,
+    teamScore: row.team_score,
+    opponentScore: row.opponent_score,
+    endedAt: row.ended_at,
   };
 }
 

@@ -53,6 +53,45 @@ describe("saveLiveStatsSchema", () => {
   });
 });
 
+describe("quarter marks in the payload", () => {
+  const withPeriods = (periodEnds: unknown) => ({ gameId: 1, playedPlayerIds: [1], lines: [baseLine], periodEnds });
+  const end = (period: number) => ({ period, teamScore: 10, opponentScore: 8 });
+
+  it("accepts ended periods that follow on from 1 without gaps", () => {
+    expect(saveLiveStatsSchema.safeParse(withPeriods([end(1), end(2), end(3)])).success).toBe(true);
+  });
+
+  it("rejects a gap or an out-of-order period", () => {
+    expect(saveLiveStatsSchema.safeParse(withPeriods([end(1), end(3)])).success).toBe(false);
+    expect(saveLiveStatsSchema.safeParse(withPeriods([end(2)])).success).toBe(false);
+  });
+
+  it("rejects more than seven periods", () => {
+    expect(saveLiveStatsSchema.safeParse(withPeriods([1, 2, 3, 4, 5, 6, 7, 8].map(end))).success).toBe(false);
+  });
+
+  it("accepts a period on each tap and rejects a period outside 1-7", () => {
+    const tap = { id: "a", op: "insert", playerId: 1, kind: "points", value: 2 };
+    expect(saveLiveStatsSchema.safeParse({ ...withPeriods(undefined), eventLog: [{ ...tap, period: 5 }] }).success).toBe(true);
+    expect(saveLiveStatsSchema.safeParse({ ...withPeriods(undefined), eventLog: [{ ...tap, period: 8 }] }).success).toBe(false);
+  });
+
+  it("parses periodEnds from FormData and leaves it undefined when it is not sent", () => {
+    const fd = new FormData();
+    fd.set("gameId", "3");
+    fd.append("playedPlayerIds", "7");
+    fd.set("periodEnds", JSON.stringify([end(1)]));
+    const sent = parseLiveStatsPayload(fd);
+    expect(sent.success && sent.data.periodEnds).toEqual([end(1)]);
+
+    const fdWithout = new FormData();
+    fdWithout.set("gameId", "3");
+    fdWithout.append("playedPlayerIds", "7");
+    const missing = parseLiveStatsPayload(fdWithout);
+    expect(missing.success && missing.data.periodEnds).toBeUndefined();
+  });
+});
+
 describe("parseLiveStatsPayload", () => {
   it("parses JSON objects", () => {
     const r = parseLiveStatsPayload({

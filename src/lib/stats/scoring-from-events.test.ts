@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  countingFromEvents,
+  hasCounting,
   hasScoring,
   opponentScoringFromEvents,
   playerScoringFromEvents,
@@ -68,5 +70,23 @@ describe("scoringByGameFromEvents", () => {
     ]);
     expect(byGame.get(10)).toEqual({ ft: 1, two: 1, three: 0 });
     expect(byGame.get(11)).toEqual({ ft: 0, two: 0, three: 1 });
+  });
+});
+
+describe("countingFromEvents", () => {
+  it("sums rebound, assist, and turnover values and ignores scoring", () => {
+    expect(
+      countingFromEvents([
+        { kind: "rebound", value: 1 },
+        { kind: "rebound", value: 2 },
+        { kind: "assist", value: 1 },
+        { kind: "turnover", value: 1 },
+        { kind: "turnover", value: 1 },
+        { kind: "points", value: 3 },
+        { kind: "steal", value: 1 },
+      ]),
+    ).toEqual({ rebounds: 3, assists: 1, turnovers: 2 });
+    expect(hasCounting({ rebounds: 0, assists: 0, turnovers: 0 })).toBe(false);
+    expect(hasCounting({ rebounds: 1, assists: 0, turnovers: 0 })).toBe(true);
   });
 });

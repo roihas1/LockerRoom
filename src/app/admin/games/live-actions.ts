@@ -11,6 +11,7 @@ import type { GameEvent } from "@/types/domain";
 import { applyEventDiff } from "@/lib/live-stats/apply-events";
 import { diffSnapshots } from "@/lib/live-stats/diff";
 import { mergeEventDiff } from "@/lib/live-stats/event-log";
+import { openPeriod, type PeriodEnd } from "@/lib/live-stats/periods";
 import { nextLiveMaxDeficit } from "@/lib/push/live-moments";
 import { notifyGameLive, notifyLiveMomentOnce } from "@/lib/push/notify";
 import { isDemoMode } from "@/lib/supabase/env";
@@ -18,6 +19,65 @@ import { createSessionClient } from "@/lib/supabase/server";
 import { actionFail, actionFromZod, actionSuccess, type ActionResult } from "@/lib/utils/action-result";
 import { mapErrorToAction } from "@/lib/utils/errors";
 import { parseLiveStatsPayload } from "@/lib/validation/live-stats";
+
+type SessionClient = Awaited<ReturnType<typeof createSessionClient>>;
+type PeriodRow = { period: number; team_score: number; opponent_score: number };
+
+/**
+ * Makes game_periods match the quarters the scorer has ended, so an Undo of "end quarter" also removes it.
+ * Best-effort like play-by-play: a failure is logged and the stats still save. Skipped when the previous rows
+ * could not be read, so a read error can never look like "no quarters" and delete them.
+ */
+async function syncGamePeriods(supabase: SessionClient, gameId: number, periodEnds: PeriodEnd[], previous: PeriodRow[] | null) {
+  if (!previous) return;
+  const before = new Map(previous.map((r) => [r.period, r]));
+  const sent = new Set(periodEnds.map((p) => p.period));
+  const changed = periodEnds.filter((p) => {
+    const old = before.get(p.period);
+    return !old || old.team_score !== p.teamScore || old.opponent_score !== p.opponentScore;
+  });
+  const removed = previous.map((r) => r.period).filter((period) => !sent.has(period));
+  try {
+    if (removed.length) {
+      const { error } = await supabase.from("game_periods").delete().eq("game_id", gameId).in("period", removed);
+      if (error) console.error(`syncGamePeriods delete failed (game ${gameId})`, error.message);
+    }
+    if (changed.length) {
+      const { error } = await supabase.from("game_periods").upsert(
+        changed.map((p) => ({ game_id: gameId, period: p.period, team_score: p.teamScore, opponent_score: p.opponentScore })),
+        { onConflict: "game_id,period" },
+      );
+      if (error) console.error(`syncGamePeriods upsert failed (game ${gameId})`, error.message);
+    }
+  } catch (err) {
+    console.error(`syncGamePeriods threw (game ${gameId})`, err);
+  }
+}
+
+/**
+ * Closes the quarter or overtime still open when the game is finished, at the final score. Only games that
+ * use quarter marks have anything to close; an untouched game keeps no quarter rows.
+ */
+async function closeOpenPeriod(supabase: SessionClient, gameId: number, teamScore: number, opponentScore: number) {
+  try {
+    const { data: rows, error } = await supabase.from("game_periods").select("period, team_score, opponent_score").eq("game_id", gameId);
+    if (error) {
+      console.error(`closeOpenPeriod read failed (game ${gameId})`, error.message);
+      return;
+    }
+    const ends: PeriodEnd[] = (rows ?? []).map((r) => ({ period: r.period, teamScore: r.team_score, opponentScore: r.opponent_score }));
+    if (ends.length === 0) return;
+    const open = openPeriod(ends);
+    if (open === null) return;
+    const { error: upsertError } = await supabase.from("game_periods").upsert(
+      [{ game_id: gameId, period: open, team_score: teamScore, opponent_score: opponentScore }],
+      { onConflict: "game_id,period" },
+    );
+    if (upsertError) console.error(`closeOpenPeriod upsert failed (game ${gameId})`, upsertError.message);
+  } catch (err) {
+    console.error(`closeOpenPeriod threw (game ${gameId})`, err);
+  }
+}
 
 async function revalidateGamePaths(gameId: number, seasonId: number) {
   revalidatePublic();
@@ -58,19 +118,21 @@ export async function saveLiveStatsSnapshot(_prev: ActionResult | null, formData
   const parsed = parseLiveStatsPayload(formData);
   if (!parsed.success) return actionFromZod(parsed.error);
 
-  const { gameId, playedPlayerIds, lines, teamScore, opponentScore, eventLog } = parsed.data;
+  const { gameId, playedPlayerIds, lines, teamScore, opponentScore, eventLog, periodEnds } = parsed.data;
   const supabase = await createSessionClient();
-  const [{ data: game, error: loadError }, { data: liveMeta, error: liveMetaError }, { data: previousRows }] = await Promise.all([
-    supabase.from("games").select("season_id, status, team_score, opponent_score, is_published").eq("id", gameId).single(),
-    // Push-throttle bookkeeping is optional: if these columns are missing (schema drift) or unreadable,
-    // stats and scores must still save. Moment pushes are simply skipped.
-    supabase
-      .from("games")
-      .select("live_max_deficit, live_extra_push_count, live_comeback_push_sent_at, live_lead_push_sent_at")
-      .eq("id", gameId)
-      .single(),
-    supabase.from("player_game_stats").select("player_id, points, rebounds, assists, turnovers, steals, blocks").eq("game_id", gameId),
-  ]);
+  const [{ data: game, error: loadError }, { data: liveMeta, error: liveMetaError }, { data: previousRows }, { data: previousPeriods, error: periodsError }] =
+    await Promise.all([
+      supabase.from("games").select("season_id, status, team_score, opponent_score, is_published").eq("id", gameId).single(),
+      // Push-throttle bookkeeping is optional: if these columns are missing (schema drift) or unreadable,
+      // stats and scores must still save. Moment pushes are simply skipped.
+      supabase
+        .from("games")
+        .select("live_max_deficit, live_extra_push_count, live_comeback_push_sent_at, live_lead_push_sent_at")
+        .eq("id", gameId)
+        .single(),
+      supabase.from("player_game_stats").select("player_id, points, rebounds, assists, turnovers, steals, blocks").eq("game_id", gameId),
+      supabase.from("game_periods").select("period, team_score, opponent_score").eq("game_id", gameId),
+    ]);
   if (loadError || !game) return mapErrorToAction(loadError ?? { message: "missing" });
   if (liveMetaError) console.error("saveLiveStatsSnapshot: live_* columns unavailable", liveMetaError.message);
 
@@ -163,6 +225,11 @@ export async function saveLiveStatsSnapshot(_prev: ActionResult | null, formData
   }));
   const snapDiff = diffSnapshots(previous, lines, game.opponent_score, opponentScore);
   await applyEventDiff(supabase, gameId, mergeEventDiff(snapDiff, eventLog));
+
+  // Quarter marks are only synced when the client sent them (every current client does).
+  if (periodEnds) {
+    await syncGamePeriods(supabase, gameId, periodEnds, periodsError ? null : (previousPeriods ?? []));
+  }
 
   revalidateLiveSavePaths(gameId, game.season_id);
   return actionSuccess(he.admin.liveStats.saved);
@@ -271,6 +338,7 @@ export async function finishLiveGameAction(gameId: number): Promise<ActionResult
   if (updateError) return mapErrorToAction(updateError);
   if (!finished) return actionFail(he.admin.liveStats.finishNotLive, "validation");
 
+  await closeOpenPeriod(supabase, gameId, teamScore, opponentScore);
   await createRoastDraft(supabase, gameId);
   await handleGameFinalized(supabase, gameId);
   await revalidateGamePaths(gameId, game.season_id);

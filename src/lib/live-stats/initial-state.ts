@@ -1,8 +1,9 @@
 import { emptyLiveLine, type LiveStatsClientState } from "@/lib/live-stats/form-data";
+import type { PeriodEnd } from "@/lib/live-stats/periods";
 import type { LiveGameSnapshot } from "@/lib/live-stats/types";
-import type { Game, StatLine } from "@/types/domain";
+import type { Game, GamePeriod, StatLine } from "@/types/domain";
 
-export function buildLiveGameSnapshot(game: Game, lines: StatLine[]): LiveGameSnapshot {
+export function buildLiveGameSnapshot(game: Game, lines: StatLine[], periods: GamePeriod[] = []): LiveGameSnapshot {
   const record: LiveGameSnapshot["lines"] = {};
   for (const line of lines) {
     record[line.playerId] = {
@@ -21,6 +22,9 @@ export function buildLiveGameSnapshot(game: Game, lines: StatLine[]): LiveGameSn
     teamScore: game.teamScore,
     opponentScore: game.opponentScore,
     lines: record,
+    periodEnds: [...periods]
+      .sort((a, b) => a.period - b.period)
+      .map((p) => ({ period: p.period, teamScore: p.teamScore, opponentScore: p.opponentScore })),
   };
 }
 
@@ -36,11 +40,12 @@ export function clientStateFromSnapshot(snapshot: LiveGameSnapshot): LiveStatsCl
     teamScore: snapshot.teamScore ?? 0,
     opponentScore: snapshot.opponentScore ?? 0,
     eventLog: [],
+    periodEnds: snapshot.periodEnds.map((p: PeriodEnd) => ({ ...p })),
   };
 }
 
 export function emptyClientState(): LiveStatsClientState {
-  return { playedPlayerIds: [], lines: {}, teamScore: 0, opponentScore: 0, eventLog: [] };
+  return { playedPlayerIds: [], lines: {}, teamScore: 0, opponentScore: 0, eventLog: [], periodEnds: [] };
 }
 
 export function ensureLine(state: LiveStatsClientState, playerId: number): LiveStatsClientState {

@@ -116,6 +116,9 @@ export function createFixtureSource({ includeDrafts = false } = {}): DataSource 
     async getGameEvents() {
       return [];
     },
+    async getGamePeriods() {
+      return [];
+    },
     async getPlayerPointsEvents() {
       return [];
     },

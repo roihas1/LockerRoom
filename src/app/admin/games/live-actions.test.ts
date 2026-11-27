@@ -15,6 +15,8 @@ const db = vi.hoisted(() => ({
   deletes: [] as { table: string }[],
   /** Makes the next player_game_stats upsert fail, like a dropped connection mid-start. */
   failStatsUpsert: false,
+  /** Makes every game_periods read fail, like a dropped connection while loading quarter marks. */
+  failPeriodsSelect: false,
 }));
 
 vi.mock("@/lib/auth/require-admin", () => ({ requireAdmin: vi.fn(async () => undefined) }));
@@ -89,6 +91,9 @@ vi.mock("@/lib/supabase/server", () => {
       const match = () => rows.filter((r) => this.filters.every((f) => f(r)));
 
       if (this.op === "select") {
+        if (this.table === "game_periods" && db.failPeriodsSelect) {
+          return { data: null, error: { code: "08006", message: "connection lost" } };
+        }
         if (this.table === "games" && db.missingLiveColumns && this.columns.includes("live_")) {
           return { data: null, error: { code: "42703", message: 'column "live_max_deficit" does not exist' } };
         }
@@ -120,7 +125,11 @@ vi.mock("@/lib/supabase/server", () => {
         return { data: null, error: { code: "08006", message: "connection lost" } };
       }
       for (const v of this.values as Row[]) {
-        const existing = rows.find((r) => r.game_id === v.game_id && r.player_id === v.player_id);
+        // game_periods is keyed by (game_id, period); the stats tables by (game_id, player_id).
+        const existing =
+          this.table === "game_periods"
+            ? rows.find((r) => r.game_id === v.game_id && r.period === v.period)
+            : rows.find((r) => r.game_id === v.game_id && r.player_id === v.player_id);
         if (existing) {
           if (!this.ignoreDuplicates) Object.assign(existing, v);
         } else rows.push({ ...v });
@@ -166,6 +175,7 @@ function stateWith(players: Record<number, Partial<ReturnType<typeof emptyLiveLi
     teamScore: scores[0],
     opponentScore: scores[1],
     eventLog: [],
+    periodEnds: [],
   };
 }
 
@@ -177,6 +187,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   db.tables = { games: [liveGame()], player_game_stats: [] };
   db.failStatsUpsert = false;
+  db.failPeriodsSelect = false;
   db.missingLiveColumns = false;
   db.beforeGamesUpdate = null;
   db.updates = [];
@@ -231,7 +242,7 @@ describe("saveLiveStatsSnapshot", () => {
     await save(stateWith({ 7: { points: 10 }, 8: { points: 4 } }, [14, 10]));
     expect(statRows()).toHaveLength(2);
 
-    const result = await save({ playedPlayerIds: [], lines: {}, teamScore: 14, opponentScore: 10, eventLog: [] });
+    const result = await save({ playedPlayerIds: [], lines: {}, teamScore: 14, opponentScore: 10, eventLog: [], periodEnds: [] });
 
     expect(result.ok).toBe(true);
     expect(statRows()).toHaveLength(2);
@@ -538,5 +549,95 @@ describe("reopenLiveGameAction", () => {
 
   it("rejects a missing game id", async () => {
     expect(await reopenLiveGameAction(0)).toMatchObject({ ok: false, code: "not_found" });
+  });
+});
+
+describe("quarter marks", () => {
+  const periodsRows = () => db.tables.game_periods ?? [];
+  const withPeriods = (periodEnds: LiveStatsClientState["periodEnds"], state: LiveStatsClientState) => ({ ...state, periodEnds });
+
+  it("records each ended quarter with its score", async () => {
+    const state = withPeriods(
+      [
+        { period: 1, teamScore: 10, opponentScore: 4 },
+        { period: 2, teamScore: 22, opponentScore: 15 },
+      ],
+      stateWith({ 7: { points: 22 } }, [22, 15]),
+    );
+
+    expect((await save(state)).ok).toBe(true);
+
+    expect(periodsRows()).toEqual([
+      expect.objectContaining({ game_id: GAME_ID, period: 1, team_score: 10, opponent_score: 4 }),
+      expect.objectContaining({ game_id: GAME_ID, period: 2, team_score: 22, opponent_score: 15 }),
+    ]);
+  });
+
+  it("removes the quarter row when the scorer undoes an end-of-quarter", async () => {
+    await save(withPeriods([{ period: 1, teamScore: 10, opponentScore: 4 }], stateWith({ 7: { points: 10 } }, [10, 4])));
+    expect(periodsRows()).toHaveLength(1);
+
+    await save(withPeriods([], stateWith({ 7: { points: 10 } }, [10, 4])));
+
+    expect(periodsRows()).toHaveLength(0);
+  });
+
+  it("leaves game_periods alone when the payload has no periodEnds", async () => {
+    db.tables.game_periods = [{ game_id: GAME_ID, period: 1, team_score: 10, opponent_score: 4 }];
+    const fd = buildLiveStatsFormData(GAME_ID, stateWith({ 7: { points: 12 } }, [12, 4]));
+    fd.delete("periodEnds");
+
+    await saveLiveStatsSnapshot(null, fd);
+
+    expect(periodsRows()).toEqual([expect.objectContaining({ period: 1, team_score: 10 })]);
+  });
+
+  it("never deletes quarters when they could not be read", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    db.tables.game_periods = [{ game_id: GAME_ID, period: 1, team_score: 10, opponent_score: 4 }];
+    db.failPeriodsSelect = true;
+
+    const result = await save(withPeriods([], stateWith({ 7: { points: 12 } }, [12, 4])));
+
+    expect(result.ok).toBe(true);
+    expect(periodsRows()).toHaveLength(1);
+  });
+
+  it("closes the open quarter at the final score when the game is finished", async () => {
+    db.tables.games = [liveGame({ team_score: 55, opponent_score: 49 })];
+    db.tables.game_periods = [
+      { game_id: GAME_ID, period: 1, team_score: 10, opponent_score: 4 },
+      { game_id: GAME_ID, period: 2, team_score: 22, opponent_score: 15 },
+    ];
+
+    expect((await finishLiveGameAction(GAME_ID)).ok).toBe(true);
+
+    expect(periodsRows()).toContainEqual(expect.objectContaining({ period: 3, team_score: 55, opponent_score: 49 }));
+  });
+
+  it("opens and closes overtime when the last regulation quarter ended tied", async () => {
+    db.tables.games = [liveGame({ team_score: 60, opponent_score: 58 })];
+    db.tables.game_periods = [1, 2, 3, 4].map((period) => ({ game_id: GAME_ID, period, team_score: 50, opponent_score: 50 }));
+
+    expect((await finishLiveGameAction(GAME_ID)).ok).toBe(true);
+
+    expect(periodsRows()).toContainEqual(expect.objectContaining({ period: 5, team_score: 60, opponent_score: 58 }));
+  });
+
+  it("does not invent a closing quarter after a decided fourth quarter", async () => {
+    db.tables.games = [liveGame({ team_score: 55, opponent_score: 49 })];
+    db.tables.game_periods = [1, 2, 3, 4].map((period) => ({ game_id: GAME_ID, period, team_score: 10 * period, opponent_score: 9 * period }));
+
+    await finishLiveGameAction(GAME_ID);
+
+    expect(periodsRows()).toHaveLength(4);
+  });
+
+  it("does not create quarter rows for a game that never used quarter marks", async () => {
+    db.tables.games = [liveGame({ team_score: 55, opponent_score: 49 })];
+
+    await finishLiveGameAction(GAME_ID);
+
+    expect(db.tables.game_periods ?? []).toHaveLength(0);
   });
 });

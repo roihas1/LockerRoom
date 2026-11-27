@@ -7,6 +7,9 @@ const liveScore = z.coerce.number().int({ message: zhe.integer }).min(0, zhe.non
 
 const gameEventKindSchema = z.enum(["points", "rebound", "assist", "steal", "block", "turnover", "opponent_points"]);
 
+/** 1-4 quarters, 5-7 overtimes 1-3. */
+const periodNumberSchema = z.number().int().min(1).max(7);
+
 export const pendingLiveEventSchema = z.discriminatedUnion("op", [
   z.object({
     id: z.string().min(1).max(64),
@@ -14,6 +17,7 @@ export const pendingLiveEventSchema = z.discriminatedUnion("op", [
     playerId: z.number().int().positive().nullable(),
     kind: gameEventKindSchema,
     value: z.number().int().positive().max(100),
+    period: periodNumberSchema.nullable().optional(),
   }),
   z.object({
     id: z.string().min(1).max(64),
@@ -21,8 +25,15 @@ export const pendingLiveEventSchema = z.discriminatedUnion("op", [
     playerId: z.number().int().positive().nullable(),
     kind: gameEventKindSchema,
     amount: z.number().int().positive().max(999),
+    period: periodNumberSchema.nullable().optional(),
   }),
 ]);
+
+export const periodEndSchema = z.object({
+  period: periodNumberSchema,
+  teamScore: liveScore,
+  opponentScore: liveScore,
+});
 
 export const livePlayerStatLineSchema = z.object({
   playerId: z.coerce.number().int().positive(zhe.invalidPlayer),
@@ -42,8 +53,16 @@ export const saveLiveStatsSchema = z
     teamScore: liveScore.optional(),
     opponentScore: liveScore.optional(),
     eventLog: z.array(pendingLiveEventSchema).max(500).default([]),
+    // Optional so a payload without quarter data never touches game_periods.
+    periodEnds: z.array(periodEndSchema).max(7).optional(),
   })
   .superRefine((data, ctx) => {
+    // Periods end in order, starting at 1, with no gaps (the scorer can only end the open period).
+    data.periodEnds?.forEach((end, index) => {
+      if (end.period !== index + 1) {
+        ctx.addIssue({ code: "custom", message: zhe.invalidPeriod, path: ["periodEnds"] });
+      }
+    });
     const played = new Set(data.playedPlayerIds);
     for (const line of data.lines) {
       if (!played.has(line.playerId)) {
@@ -60,9 +79,10 @@ export const saveLiveStatsSchema = z
 
 export type SaveLiveStatsInput = z.infer<typeof saveLiveStatsSchema>;
 
-function parseEventLog(raw: FormDataEntryValue | null): unknown {
-  if (raw == null || raw === "") return [];
-  if (typeof raw !== "string") return [];
+/** Parses a JSON form field. Missing → fallback; unreadable JSON → null (the schema then rejects it). */
+function parseJsonField(raw: FormDataEntryValue | null, fallback: unknown): unknown {
+  if (raw == null || raw === "") return fallback;
+  if (typeof raw !== "string") return fallback;
   try {
     return JSON.parse(raw);
   } catch {
@@ -89,7 +109,9 @@ function parseLiveStatsForm(formData: FormData) {
 
   const teamRaw = formData.get("teamScore");
   const opponentRaw = formData.get("opponentScore");
-  const eventLog = parseEventLog(formData.get("eventLog"));
+  const eventLog = parseJsonField(formData.get("eventLog"), []);
+  // Missing periodEnds stays undefined, so the server leaves game_periods alone.
+  const periodEnds = parseJsonField(formData.get("periodEnds"), undefined);
 
   return saveLiveStatsSchema.safeParse({
     gameId,
@@ -97,6 +119,7 @@ function parseLiveStatsForm(formData: FormData) {
     lines,
     // Invalid JSON → fail schema (array expected); missing → [].
     eventLog: eventLog === null ? { invalid: true } : eventLog,
+    ...(periodEnds === undefined ? {} : { periodEnds: periodEnds === null ? { invalid: true } : periodEnds }),
     ...(teamRaw !== null && teamRaw !== "" ? { teamScore: teamRaw } : {}),
     ...(opponentRaw !== null && opponentRaw !== "" ? { opponentScore: opponentRaw } : {}),
   });

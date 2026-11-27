@@ -15,15 +15,17 @@ export default async function AdminLiveGamePage({ params }: PageProps<"/admin/ga
   if (!id) notFound();
 
   const data = await getAdminData();
-  const [game, players, lines, team] = await Promise.all([
+  const [game, players, lines, periods, team] = await Promise.all([
     data.getGame(id),
     data.getPlayers({ includeInactive: false }),
     data.getGameLines(id),
+    // Throws on a read error (never an empty list): the scorer's autosave writes back exactly what was loaded.
+    data.getGamePeriods(id),
     data.getTeam(),
   ]);
   if (!game) notFound();
 
-  const snapshot = buildLiveGameSnapshot(game, lines);
+  const snapshot = buildLiveGameSnapshot(game, lines, periods);
   const demo = isDemoMode();
 
   // Only needed to pre-fill the lineup of a game that has not started: last game's roster, active players only.

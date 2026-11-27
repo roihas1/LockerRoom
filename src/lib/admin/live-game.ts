@@ -34,6 +34,7 @@ export function buildLiveGameSnapshot(game: Game, lines: StatLine[]): LiveGameSn
     teamScore: game.teamScore,
     opponentScore: game.opponentScore,
     lines: record,
+    periodEnds: [],
   };
 }
 

@@ -88,3 +88,26 @@ export function scoringTotal(scoring: Iterable<ScoringFromEvents>): ScoringFromE
 export function hasScoring(s: ScoringFromEvents): boolean {
   return s.ft + s.two + s.three > 0;
 }
+
+/** Team counting totals from play-by-play (rebounds / assists / turnovers). */
+export type CountingFromEvents = { rebounds: number; assists: number; turnovers: number };
+
+export const emptyCounting = (): CountingFromEvents => ({ rebounds: 0, assists: 0, turnovers: 0 });
+
+/**
+ * Sums rebound / assist / turnover event values for our team. Opponent rows never emit these kinds,
+ * so this is always "us".
+ */
+export function countingFromEvents(events: Pick<GameEvent, "kind" | "value">[]): CountingFromEvents {
+  const out = emptyCounting();
+  for (const e of events) {
+    if (e.kind === "rebound") out.rebounds += e.value;
+    else if (e.kind === "assist") out.assists += e.value;
+    else if (e.kind === "turnover") out.turnovers += e.value;
+  }
+  return out;
+}
+
+export function hasCounting(c: CountingFromEvents): boolean {
+  return c.rebounds + c.assists + c.turnovers > 0;
+}

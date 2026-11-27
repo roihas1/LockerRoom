@@ -3,11 +3,21 @@
 import { useEffect, useRef, useState } from "react";
 import { StatTile } from "@/components/common/stat-tile";
 import { he } from "@/config/strings";
-import { opponentScoringFromEvents, scoringFromEvents, type ScoringFromEvents } from "@/lib/stats/scoring-from-events";
+import {
+  countingFromEvents,
+  hasCounting,
+  opponentScoringFromEvents,
+  scoringFromEvents,
+  type CountingFromEvents,
+  type ScoringFromEvents,
+} from "@/lib/stats/scoring-from-events";
+import { periodName } from "@/lib/live-stats/periods";
+import { eventCallout } from "@/lib/stats/event-callout";
+import { buildPlayRows, type PlayRow } from "@/lib/stats/period-rows";
 import { formatTime } from "@/lib/utils/dates";
 import { cn } from "@/lib/utils/cn";
 import { formatInt } from "@/lib/utils/numbers";
-import type { GameEvent, Player } from "@/types/domain";
+import type { GameEvent, GamePeriod, Player } from "@/types/domain";
 
 /** First paint stays short; older events expand on demand (newest first). */
 const PAGE_SIZE = 40;
@@ -37,40 +47,13 @@ function eventLabel(event: GameEvent): string {
   }
 }
 
-function eventCallout(event: GameEvent, playerName: string | null): string {
-  const c = he.live.eventCallout;
-  const name = playerName ?? "—";
-  switch (event.kind) {
-    case "points":
-      if (event.value === 1) return c.points1(name);
-      if (event.value === 2) return c.points2(name);
-      if (event.value === 3) return c.points3(name);
-      return c.pointsN(name, event.value);
-    case "opponent_points":
-      if (event.value === 1) return c.opponent_points1;
-      if (event.value === 2) return c.opponent_points2;
-      if (event.value === 3) return c.opponent_points3;
-      return c.opponent_pointsN(event.value);
-    case "rebound":
-      return c.rebound(name);
-    case "assist":
-      return c.assist(name);
-    case "steal":
-      return c.steal(name);
-    case "block":
-      return c.block(name);
-    case "turnover":
-      return c.turnover(name);
-  }
-}
-
 function flashClass(kind: GameEvent["kind"]): string {
   if (kind === "points") return "motion-safe:animate-pbp-flash-win";
   if (kind === "opponent_points") return "motion-safe:animate-pbp-flash-loss";
   return "motion-safe:animate-pbp-flash";
 }
 
-export function PlayByPlay({ events, players }: { events: GameEvent[]; players: Player[] }) {
+export function PlayByPlay({ events, players, periods = [] }: { events: GameEvent[]; players: Player[]; periods?: GamePeriod[] }) {
   const [visible, setVisible] = useState(PAGE_SIZE);
   const [flashIds, setFlashIds] = useState<ReadonlySet<number>>(() => new Set());
   const seenIds = useRef<Set<number> | null>(null);
@@ -95,22 +78,46 @@ export function PlayByPlay({ events, players }: { events: GameEvent[]; players: 
 
   const us = scoringFromEvents(events);
   const them = opponentScoringFromEvents(events);
+  const counting = countingFromEvents(events);
   const hasUs = us.ft + us.two + us.three > 0;
   const hasThem = them.ft + them.two + them.three > 0;
-  const shown = events.slice(0, visible);
+  const showCounting = hasCounting(counting);
+
+  // Paging counts plays only, so a quarter marker never uses up a "show more" slot.
+  const rows = buildPlayRows(events, periods);
+  const shownRows: PlayRow[] = [];
+  let shownEvents = 0;
+  for (const row of rows) {
+    if (row.kind === "event") {
+      if (shownEvents === visible) break;
+      shownEvents += 1;
+    }
+    shownRows.push(row);
+  }
   const hasMore = visible < events.length;
 
   return (
     <div className="space-y-3">
-      {hasUs || hasThem ? (
+      {hasUs || hasThem || showCounting ? (
         <div className="space-y-3">
           <p className="text-xs text-muted">{he.live.scoringFromEvents}</p>
-          {hasUs ? <ScoringRow title={he.live.scoringUs} scoring={us} /> : null}
+          {hasUs || showCounting ? (
+            <ScoringRow title={he.live.scoringUs} scoring={hasUs ? us : null} counting={showCounting ? counting : null} />
+          ) : null}
           {hasThem ? <ScoringRow title={he.live.scoringOpponent} scoring={them} /> : null}
         </div>
       ) : null}
       <ol className="card divide-y divide-border overflow-hidden" aria-live="polite">
-        {shown.map((event) => {
+        {shownRows.map((row) => {
+          if (row.kind === "period") {
+            const { period } = row;
+            return (
+              <li key={`period-${period.period}`} className="bg-surface-2 px-4 py-2 text-center text-xs font-bold text-muted">
+                {he.live.periodDivider(periodName(period.period), period.teamScore, period.opponentScore)}
+              </li>
+            );
+          }
+          const { event } = row;
           const player = event.playerId ? byId.get(event.playerId) : null;
           const isOpponent = event.kind === "opponent_points";
           const isNew = flashIds.has(event.id);
@@ -145,7 +152,7 @@ export function PlayByPlay({ events, players }: { events: GameEvent[]; players: 
       </ol>
       {hasMore ? (
         <div className="flex flex-col items-center gap-1.5">
-          <p className="text-xs text-muted">{he.live.showingOf(shown.length, events.length)}</p>
+          <p className="text-xs text-muted">{he.live.showingOf(shownEvents, events.length)}</p>
           <button
             type="button"
             onClick={() => setVisible((n) => Math.min(n + PAGE_SIZE, events.length))}
@@ -161,14 +168,33 @@ export function PlayByPlay({ events, players }: { events: GameEvent[]; players: 
   );
 }
 
-function ScoringRow({ title, scoring }: { title: string; scoring: ScoringFromEvents }) {
+function ScoringRow({
+  title,
+  scoring,
+  counting = null,
+}: {
+  title: string;
+  scoring: ScoringFromEvents | null;
+  counting?: CountingFromEvents | null;
+}) {
   return (
     <div>
       <p className="mb-1.5 text-xs font-semibold">{title}</p>
-      <div className="grid grid-cols-3 gap-2">
-        <StatTile value={formatInt(scoring.ft)} label={he.stats.ft} sublabel="FT" size="sm" />
-        <StatTile value={formatInt(scoring.two)} label={he.live.twos} sublabel={he.live.twosAbbr} size="sm" />
-        <StatTile value={formatInt(scoring.three)} label={he.stats.three} sublabel="3PT" size="sm" />
+      <div className={cn("grid gap-2", scoring && counting ? "grid-cols-3 sm:grid-cols-6" : "grid-cols-3")}>
+        {scoring ? (
+          <>
+            <StatTile value={formatInt(scoring.ft)} label={he.stats.ft} sublabel="FT" size="sm" />
+            <StatTile value={formatInt(scoring.two)} label={he.live.twos} sublabel={he.live.twosAbbr} size="sm" />
+            <StatTile value={formatInt(scoring.three)} label={he.stats.three} sublabel="3PT" size="sm" />
+          </>
+        ) : null}
+        {counting ? (
+          <>
+            <StatTile value={formatInt(counting.rebounds)} label={he.stats.reboundsLong} sublabel="REB" size="sm" />
+            <StatTile value={formatInt(counting.assists)} label={he.stats.assistsLong} sublabel="AST" size="sm" />
+            <StatTile value={formatInt(counting.turnovers)} label={he.stats.turnoversLong} sublabel="TO" size="sm" />
+          </>
+        ) : null}
       </div>
     </div>
   );

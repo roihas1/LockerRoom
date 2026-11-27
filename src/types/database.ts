@@ -227,7 +227,17 @@ export type GameEventRow = {
   player_id: number | null;
   kind: GameEventKind;
   value: number;
+  /** 1-4 quarters, 5-7 overtimes 1-3. Null for games played before quarter marks. */
+  period: number | null;
   created_at: string;
+};
+
+export type GamePeriodRow = {
+  game_id: number;
+  period: number;
+  team_score: number;
+  opponent_score: number;
+  ended_at: string;
 };
 
 export type PushSubscriptionRow = {
@@ -343,6 +353,7 @@ export type Database = {
       locker_room_posts: Table<PostRow, "type">;
       media_players: Table<MediaPlayerRow, "media_id" | "player_id">;
       game_events: Table<GameEventRow, "game_id" | "kind" | "value">;
+      game_periods: Table<GamePeriodRow, "game_id" | "period" | "team_score" | "opponent_score">;
       push_subscriptions: Table<PushSubscriptionRow, "endpoint" | "p256dh" | "auth">;
       push_broadcasts: Table<PushBroadcastRow, "title">;
       ibba_sync_runs: Table<IbbaSyncRunRow, "mode">;

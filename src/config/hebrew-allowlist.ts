@@ -21,6 +21,7 @@ export const hebrewAllowlist: readonly string[] = [
   "STL",
   "BLK",
   "TO",
+  "OT",
   "PF",
   "PIR",
   "GP",

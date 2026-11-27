@@ -353,6 +353,14 @@ export const he = {
     playOfGame: "מהלך המשחק",
     photos: "תמונות מהמשחק",
     videos: "סרטונים מהמשחק",
+    tabs: {
+      label: "תצוגות המשחק",
+      summary: "סיכום",
+      stats: "סטטיסטיקה",
+      quarters: "רבעים",
+      plays: "מהלך אחר מהלך",
+      media: "מדיה",
+    },
     player: "שחקן",
     totals: "סה״כ",
     location: "מיקום",
@@ -699,6 +707,7 @@ export const he = {
     endBeforeStart: "תאריך הסיום לפני תאריך ההתחלה",
     invalidPlayer: "שחקן לא תקין",
     invalidOption: "ערך לא תקין",
+    invalidPeriod: "סדר הרבעים או ההארכות לא תקין",
     hashtag: "בלי רווחים ובלי # באמצע",
   },
 
@@ -890,6 +899,10 @@ export const he = {
       confirm: "אישור",
       cancel: "ביטול",
       manageRoster: "שחקנים במשחק",
+      /** Scorer's button that closes the open quarter/overtime, e.g. "סיום רבע 1". */
+      endPeriod: (name: string) => `סיום ${name}`,
+      /** Toast after a quarter/overtime is closed, e.g. "רבע 1 הסתיים · 18–14". */
+      periodEnded: (name: string, team: number, opponent: number) => `${name} הסתיים · ${team}–${opponent}`,
     },
     playerForm: {
       name: "שם מלא",
@@ -1128,6 +1141,48 @@ export const he = {
     noEvents: "עוד לא נרשמו פעולות. הכדור באוויר!",
     showMore: "הצג עוד מהלכים",
     showingOf: (shown: number, total: number) => `${shown} מתוך ${total}`,
+    /** Period names: quarters 1-4, overtimes 1-3. */
+    period: {
+      quarter: (n: number) => `רבע ${n}`,
+      overtime: (n: number) => `הארכה ${n}`,
+      /** Short labels for charts. */
+      quarterShort: (n: number) => `Q${n}`,
+      overtimeShort: (n: number) => `OT${n}`,
+    },
+    /** Play-by-play divider after a period ends, e.g. "סוף רבע 1 · 18–14". */
+    periodDivider: (name: string, team: number, opponent: number) => `סוף ${name} · ${team}–${opponent}`,
+    /** Post-game quarter analysis. */
+    analysis: {
+      title: "ניתוח לפי רבעים",
+      points: "נקודות בכל רבע",
+      periodTie: "שוויון",
+      periodWonBy: (n: number) => `ניצחנו ברבע הזה בהפרש ${n}`,
+      periodLostBy: (n: number) => `הפסדנו ברבע הזה בהפרש ${n}`,
+      runningScore: "תוצאה מצטברת",
+      flow: "מהלך התוצאה",
+      flowHint: "כל נקודה היא ההפרש אחרי סל. מעל קו האפס אנחנו מובילים (כחול); מתחתיו היריבה מובילה (אדום).",
+      flowSummary: (final: string, lead: number, deficit: number, changes: number) =>
+        `מהלך התוצאה: הפרש סופי ${final}, הובלה הכי גדולה ${lead}, פיגור הכי גדול ${deficit}, ${changes} חילופי הובלה`,
+      flowPrompt: "לחצו או גררו על הגרף כדי לראות את התוצאה והפרש הנקודות בכל רגע.",
+      flowSlider: "בחירת רגע במשחק",
+      flowAtStart: "תחילת המשחק",
+      flowLeadBy: (n: number) => `אנחנו מובילים ב־${n}`,
+      flowTrailBy: (n: number) => `היריבה מובילה ב־${n}`,
+      flowAhead: "אנחנו מובילים",
+      flowBehind: "היריבה מובילה",
+      flowFinal: "הפרש סופי",
+      flowBiggestLead: "הובלה הכי גדולה",
+      flowBiggestDeficit: "פיגור הכי גדול",
+      flowLeadChanges: "חילופי הובלה",
+      players: "שחקנים לפי רבע",
+      playersSummary: (stat: string) => `שחקנים לפי רבע, ${stat}`,
+      team: "קבוצה לפי רבע",
+      teamSummary: "סטטיסטיקה קבוצתית לפי רבע",
+      opponentPoints: "נקודות יריבה",
+      selectStat: "בחרו סטטיסטיקה",
+      player: "שחקן",
+      noPeriods: "אין עדיין נתוני רבעים למשחק הזה.",
+    },
     opponent: "היריבה",
     scoringFromEvents: "סלים לפי מהלך אחר מהלך",
     scoringUs: "אנחנו",

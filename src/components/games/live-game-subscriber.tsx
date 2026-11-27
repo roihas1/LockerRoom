@@ -42,6 +42,7 @@ export function LiveGameSubscriber({
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "games", filter: `id=eq.${gameId}` }, refresh)
       .on("postgres_changes", { event: "*", schema: "public", table: "player_game_stats", filter: `game_id=eq.${gameId}` }, refresh)
       .on("postgres_changes", { event: "*", schema: "public", table: "game_events", filter: `game_id=eq.${gameId}` }, refresh)
+      .on("postgres_changes", { event: "*", schema: "public", table: "game_periods", filter: `game_id=eq.${gameId}` }, refresh)
       .subscribe((status) => {
         const ok = status === "SUBSCRIBED";
         setConnected(ok);

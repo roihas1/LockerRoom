@@ -259,5 +259,5 @@ export function useLiveStatsAutosave({
 }
 
 function emptyPending(): LiveStatsClientState {
-  return { playedPlayerIds: [], lines: {}, teamScore: 0, opponentScore: 0, eventLog: [] };
+  return { playedPlayerIds: [], lines: {}, teamScore: 0, opponentScore: 0, eventLog: [], periodEnds: [] };
 }

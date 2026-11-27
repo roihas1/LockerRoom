@@ -7,6 +7,7 @@ import type {
   Game,
   GameDetailData,
   GameEvent,
+  GamePeriod,
   Media,
   MediaKind,
   Player,
@@ -37,6 +38,8 @@ export interface DataSource {
   getGameLines(gameId: number): Promise<StatLine[]>;
   /** Play-by-play of a game, newest first. Pass `limit` to cap the trail (e.g. live preview). */
   getGameEvents(gameId: number, limit?: number): Promise<GameEvent[]>;
+  /** Quarters and overtimes the scorer ended, in order. Empty for games without quarter marks. Throws on read errors. */
+  getGamePeriods(gameId: number): Promise<GamePeriod[]>;
   /** A player's `points` events across the given games (for FT / 2PT / 3PT made counts). */
   getPlayerPointsEvents(playerId: number, gameIds: number[]): Promise<GameEvent[]>;
   /** Stat rows of final, published games in a season. */

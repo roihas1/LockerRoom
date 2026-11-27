@@ -42,8 +42,10 @@ export default async function GamePage({ params }: PageProps<"/games/[id]">) {
   if (!detail) notFound();
   const isLive = detail.game.status === "live";
   const isFinal = detail.game.status === "final";
-  const [events, roast] = await Promise.all([
+  const [events, periods, roast] = await Promise.all([
     isLive || isFinal ? source.getGameEvents(id) : Promise.resolve(undefined),
+    // Quarter marks are decorative: if they fail to load, the page simply has no dividers or analysis.
+    isLive || isFinal ? source.getGamePeriods(id).catch(() => []) : Promise.resolve(undefined),
     isFinal ? data.getPublishedRoastForGame(id) : Promise.resolve(null),
   ]);
   const share = (
@@ -58,7 +60,7 @@ export default async function GamePage({ params }: PageProps<"/games/[id]">) {
   return (
     <>
       <BackLink href="/games" label={he.nav.games} className="mb-4" />
-      <GameDetail detail={detail} team={team} events={events} actions={share} roast={roast} />
+      <GameDetail detail={detail} team={team} events={events} periods={periods} actions={share} roast={roast} stickyTabs />
       {gameResult(detail.game) === "win" ? <WinConfetti id={`game-${detail.game.id}`} /> : null}
     </>
   );

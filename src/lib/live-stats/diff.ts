@@ -6,6 +6,8 @@ export interface EventInsert {
   playerId: number | null;
   kind: GameEventKind;
   value: number;
+  /** Quarter/overtime the event belongs to; null when unknown (snapshot-derived). */
+  period?: number | null;
 }
 
 export interface EventRemoval {
@@ -13,6 +15,8 @@ export interface EventRemoval {
   kind: GameEventKind;
   /** Total value to take back, newest events first. */
   amount: number;
+  /** Period the taker was in; that period's events are taken back before older ones. */
+  period?: number | null;
 }
 
 export interface SnapshotDiff {

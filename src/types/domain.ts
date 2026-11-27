@@ -194,7 +194,18 @@ export interface GameEvent {
   playerId: number | null;
   kind: GameEventKind;
   value: number;
+  /** 1-4 quarters, 5-7 overtimes 1-3; null for games played before quarter marks. */
+  period: number | null;
   createdAt: string;
+}
+
+/** A quarter or overtime the scorer ended, with the score at that moment. */
+export interface GamePeriod {
+  gameId: number;
+  period: number;
+  teamScore: number;
+  opponentScore: number;
+  endedAt: string;
 }
 
 export type ReactionKind = "laugh" | "fire" | "brick" | "goat" | "heart" | "clap" | "shock" | "cry" | "skull";

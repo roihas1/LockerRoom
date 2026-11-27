@@ -13,11 +13,13 @@ import { isCalendarEligible } from "@/lib/calendar";
 import { gameKindLabel, isUpcomingGame } from "@/lib/stats/games";
 import { formatLongDate, formatTime, formatWeekday } from "@/lib/utils/dates";
 import type { ReactNode } from "react";
-import type { FeedItem, GameDetailData, GameEvent, Team } from "@/types/domain";
+import type { FeedItem, GameDetailData, GameEvent, GamePeriod, Team } from "@/types/domain";
 import { AddToCalendar } from "./add-to-calendar";
 import { BoxScoreTable } from "./box-score-table";
+import { GameTabs, type GameTab } from "./game-tabs";
 import { LiveGamePanel } from "./live-game-panel";
 import { PlayByPlay } from "./play-by-play";
+import { QuarterAnalysis } from "./quarter-analysis/quarter-analysis";
 import { WazeButton } from "./waze-button";
 import { PlayerOfGameCard } from "./player-of-game-card";
 import { TeamTotals } from "./team-totals";
@@ -30,14 +32,19 @@ export function GameDetail({
   detail,
   team,
   events,
+  periods,
   actions,
   roast,
+  stickyTabs = false,
 }: {
   detail: GameDetailData;
   team: Team;
   events?: GameEvent[];
+  periods?: GamePeriod[];
   actions?: ReactNode;
   roast?: FeedItem | null;
+  /** Dock the tab bar under the public site header while scrolling. Off where the page has a different header. */
+  stickyTabs?: boolean;
 }) {
   const { game, lines, players, media, playOfGame } = detail;
   const potg = players.find((p) => p.id === game.playerOfGameId) ?? null;
@@ -45,9 +52,6 @@ export function GameDetail({
   const videos = media.filter((m) => m.kind === "video" && m.id !== playOfGame?.id);
   const isFinal = game.status === "final";
   const isLive = game.status === "live" && events !== undefined;
-  const showStats = isFinal || isLive;
-  // Live always shows (empty CTA while waiting); final only when live stats left a trail.
-  const showPlayByPlay = isLive || (isFinal && !!events?.length);
   const kind = gameKindLabel(game);
 
   const metaRow = (
@@ -112,7 +116,7 @@ export function GameDetail({
     </section>
   ) : null;
 
-  const mediaAndNotes = (
+  const notesSection = (
     <>
       {game.recap ? (
         <section>
@@ -152,20 +156,28 @@ export function GameDetail({
           ) : null}
         </section>
       ) : null}
+    </>
+  );
 
-      {isFinal ? (
-        <section>
-          <SectionHeader title={he.games.photos} icon={<span aria-hidden>📸</span>} />
-          {photos.length ? <ActionGallery media={photos} /> : <EmptyState emoji="📸" title={he.empty.photos.title} text={he.empty.photos.text} />}
-        </section>
-      ) : null}
+  const photosSection = isFinal ? (
+    <section>
+      <SectionHeader title={he.games.photos} icon={<span aria-hidden>📸</span>} />
+      {photos.length ? <ActionGallery media={photos} /> : <EmptyState emoji="📸" title={he.empty.photos.title} text={he.empty.photos.text} />}
+    </section>
+  ) : null;
 
-      {videos.length ? (
-        <section>
-          <SectionHeader title={he.games.videos} icon={<span aria-hidden>🎥</span>} />
-          <ActionGallery media={videos} columns={2} />
-        </section>
-      ) : null}
+  const videosSection = videos.length ? (
+    <section>
+      <SectionHeader title={he.games.videos} icon={<span aria-hidden>🎥</span>} />
+      <ActionGallery media={videos} columns={2} />
+    </section>
+  ) : null;
+
+  const mediaAndNotes = (
+    <>
+      {notesSection}
+      {photosSection}
+      {videosSection}
     </>
   );
 
@@ -175,7 +187,7 @@ export function GameDetail({
         <LiveGamePanel
           gameId={game.id}
           team={team}
-          initial={{ game, lines, events, players }}
+          initial={{ game, lines, events, players, periods: periods ?? [] }}
           kindLabel={kindLabel}
           metaRow={metaRow}
           actionRow={actionRow}
@@ -186,46 +198,102 @@ export function GameDetail({
     );
   }
 
+  const header = (
+    <header className="card court-bg overflow-hidden p-5 md:p-8">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-2 text-sm text-muted">
+        {kindLabel}
+        <ResultBadge game={game} />
+      </div>
+      <ScoreBoard game={game} team={team} size="lg" />
+      {metaRow}
+      {actionRow}
+    </header>
+  );
+
+  // Finished games have too much to read in one scroll, so it is split into tabs under the scoreboard.
+  if (isFinal) {
+    const hasMedia = photos.length > 0 || videos.length > 0;
+    const tabs: GameTab[] = [
+      {
+        id: "summary",
+        label: he.games.tabs.summary,
+        // With no photos or videos, the "no photos yet" note stays here instead of getting a tab of its own.
+        content: (
+          <>
+            {potgSection}
+            {notesSection}
+            {hasMedia ? null : photosSection}
+          </>
+        ),
+      },
+      {
+        id: "stats",
+        label: he.games.tabs.stats,
+        content: (
+          <>
+            <section>
+              <SectionHeader title={he.games.boxScore} />
+              {lines.length ? (
+                <BoxScoreTable lines={lines} players={players} potgId={game.playerOfGameId} events={events} />
+              ) : (
+                <EmptyState emoji="📋" title={he.empty.boxScore.title} text={he.empty.boxScore.text} />
+              )}
+            </section>
+            {lines.length ? (
+              <section>
+                <SectionHeader title={he.games.teamTotals} />
+                <TeamTotals lines={lines} />
+              </section>
+            ) : null}
+          </>
+        ),
+      },
+    ];
+    if (events && periods?.length) {
+      tabs.push({
+        id: "quarters",
+        label: he.games.tabs.quarters,
+        content: <QuarterAnalysis events={events} periods={periods} players={players} />,
+      });
+    }
+    if (events?.length) {
+      tabs.push({
+        id: "plays",
+        label: he.games.tabs.plays,
+        content: (
+          <section>
+            <SectionHeader title={he.live.playByPlay} />
+            <PlayByPlay events={events} players={players} periods={periods} />
+          </section>
+        ),
+      });
+    }
+    if (hasMedia) {
+      tabs.push({
+        id: "media",
+        label: he.games.tabs.media,
+        content: (
+          <>
+            {photosSection}
+            {videosSection}
+          </>
+        ),
+      });
+    }
+
+    return (
+      <article className="space-y-5">
+        {header}
+        <GameTabs tabs={tabs} label={he.games.tabs.label} sticky={stickyTabs} />
+      </article>
+    );
+  }
+
   return (
     <article className="space-y-8">
-      <header className="card court-bg overflow-hidden p-5 md:p-8">
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-2 text-sm text-muted">
-          {kindLabel}
-          <ResultBadge game={game} />
-        </div>
-        <ScoreBoard game={game} team={team} size="lg" />
-        {metaRow}
-        {actionRow}
-      </header>
-
+      {header}
       {potgSection}
-
-      {showStats ? (
-        <section>
-          <SectionHeader title={he.games.boxScore} />
-          {lines.length ? (
-            <BoxScoreTable lines={lines} players={players} potgId={game.playerOfGameId} events={events} />
-          ) : (
-            <EmptyState emoji="📋" title={he.empty.boxScore.title} text={he.empty.boxScore.text} />
-          )}
-        </section>
-      ) : null}
-
-      {showStats && lines.length ? (
-        <section>
-          <SectionHeader title={he.games.teamTotals} />
-          <TeamTotals lines={lines} />
-        </section>
-      ) : null}
-
       {mediaAndNotes}
-
-      {showPlayByPlay && isFinal && events ? (
-        <section>
-          <SectionHeader title={he.live.playByPlay} />
-          <PlayByPlay events={events} players={players} />
-        </section>
-      ) : null}
     </article>
   );
 }
