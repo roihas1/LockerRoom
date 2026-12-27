@@ -59,8 +59,9 @@ export function GameDetail({
       <div className="flex items-center gap-1.5">
         <CalendarDays className="size-4" aria-hidden />
         <dt className="sr-only">{he.admin.gameForm.date}</dt>
-        <dd>
-          {formatWeekday(game.tipoffAt)} · {formatLongDate(game.tipoffAt)}
+        <dd className="flex gap-2">
+          <span>{formatWeekday(game.tipoffAt)}</span>
+          <span>{formatLongDate(game.tipoffAt)}</span>
         </dd>
       </div>
       <div className="flex items-center gap-1.5">
@@ -101,9 +102,9 @@ export function GameDetail({
   );
 
   const kindLabel = (
-    <span className="font-semibold">
-      {kind ? `${kind} · ` : null}
-      {homeAwayLabels[game.homeAway]}
+    <span className="flex gap-2 font-semibold">
+      {kind ? <span>{kind}</span> : null}
+      <span>{homeAwayLabels[game.homeAway]}</span>
     </span>
   );
 
@@ -133,7 +134,6 @@ export function GameDetail({
             title={he.fun.roast.sectionTitle}
             href={`/locker-room/${roast.id}`}
             linkLabel={he.fun.roast.toLockerPost}
-            icon={<span aria-hidden>🔥</span>}
           />
           <div className="card p-4">
             <RoastBody body={roast.body} playersById={new Map(roast.mentionedPlayers.map((p) => [p.id, p]))} />
@@ -143,7 +143,7 @@ export function GameDetail({
 
       {playOfGame ? (
         <section>
-          <SectionHeader title={he.games.playOfGame} icon={<span aria-hidden>🎬</span>} />
+          <SectionHeader title={he.games.playOfGame} />
           {playOfGame.kind === "video" ? (
             <VideoPlayer media={playOfGame} />
           ) : (
@@ -161,14 +161,14 @@ export function GameDetail({
 
   const photosSection = isFinal ? (
     <section>
-      <SectionHeader title={he.games.photos} icon={<span aria-hidden>📸</span>} />
-      {photos.length ? <ActionGallery media={photos} /> : <EmptyState emoji="📸" title={he.empty.photos.title} text={he.empty.photos.text} />}
+      <SectionHeader title={he.games.photos} />
+      {photos.length ? <ActionGallery media={photos} /> : <EmptyState title={he.empty.photos.title} text={he.empty.photos.text} />}
     </section>
   ) : null;
 
   const videosSection = videos.length ? (
     <section>
-      <SectionHeader title={he.games.videos} icon={<span aria-hidden>🎥</span>} />
+      <SectionHeader title={he.games.videos} />
       <ActionGallery media={videos} columns={2} />
     </section>
   ) : null;
@@ -199,7 +199,7 @@ export function GameDetail({
   }
 
   const header = (
-    <header className="card court-bg overflow-hidden p-5 md:p-8">
+    <header className="card overflow-hidden p-5 md:p-8">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-2 text-sm text-muted">
         {kindLabel}
         <ResultBadge game={game} />
@@ -236,7 +236,7 @@ export function GameDetail({
               {lines.length ? (
                 <BoxScoreTable lines={lines} players={players} potgId={game.playerOfGameId} events={events} />
               ) : (
-                <EmptyState emoji="📋" title={he.empty.boxScore.title} text={he.empty.boxScore.text} />
+                <EmptyState title={he.empty.boxScore.title} text={he.empty.boxScore.text} />
               )}
             </section>
             {lines.length ? (

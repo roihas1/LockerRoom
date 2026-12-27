@@ -20,16 +20,16 @@ export function NextGameCard({ game, team }: { game: Game; team: Team }) {
   return (
     <div
       className={cn(
-        "card court-bg transition-colors hover:border-team/50",
+        "card transition-colors hover:border-team/50",
         isLive && "border-loss/50 ring-1 ring-loss/30",
       )}
     >
       <Link href={`/games/${game.id}`} className="block space-y-4 p-5">
         <div className="flex items-center justify-between text-xs text-muted">
-          {isLive ? <LiveBadge /> : <span className="font-bold tracking-wide text-team">{he.home.nextGame}</span>}
-          <span>
-            {kind ? `${kind} · ` : null}
-            {homeAwayLabels[game.homeAway]}
+          {isLive ? <LiveBadge /> : <h2 className="font-display text-base font-bold text-text">{he.home.nextGame}</h2>}
+          <span className="flex gap-2">
+            {kind ? <span>{kind}</span> : null}
+            <span>{homeAwayLabels[game.homeAway]}</span>
           </span>
         </div>
         <ScoreBoard game={game} team={team} />

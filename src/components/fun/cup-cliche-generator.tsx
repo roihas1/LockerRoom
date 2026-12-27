@@ -74,7 +74,7 @@ export function CupClicheGenerator({ initial, openSuggest = false }: { initial: 
 
   return (
     <div className="mx-auto max-w-lg space-y-8">
-      <CupClichePicker initial={initial} />
+      <CupClichePicker initial={initial} heading={false} />
 
       <details
         id="suggest-cliche"

@@ -39,7 +39,7 @@ export function Countdown({ to }: { to: string }) {
   return (
     <div dir="ltr" className="flex justify-center gap-1.5 sm:gap-2" role="timer" aria-live="off">
       {cells.map((c) => (
-        <div key={c.l} className="min-w-14 rounded-xl border border-border bg-black/30 px-2 py-2 text-center sm:min-w-16 sm:px-3">
+        <div key={c.l} className="min-w-14 rounded-xl bg-surface-2 px-2 py-2 text-center sm:min-w-16 sm:px-3">
           <span className="num block text-2xl font-black text-team tabular-nums">{String(c.v).padStart(2, "0")}</span>
           <span className="text-[11px] text-muted">{c.l}</span>
         </div>

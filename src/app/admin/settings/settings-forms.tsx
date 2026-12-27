@@ -88,9 +88,11 @@ export function SettingsForms({ team, seasons, demo }: { team: Team; seasons: Se
             <li key={season.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
               <div>
                 <p className="font-medium">{season.name}</p>
-                <p className="text-xs text-muted">
-                  {season.startDate} – {season.endDate}
-                  {season.isActive ? ` · ${he.admin.settingsForm.active}` : ""}
+                <p className="flex flex-wrap gap-x-3 text-xs text-muted">
+                  <span>
+                    {season.startDate} – {season.endDate}
+                  </span>
+                  {season.isActive ? <span className="font-semibold text-team">{he.admin.settingsForm.active}</span> : null}
                 </p>
               </div>
               {!season.isActive ? (

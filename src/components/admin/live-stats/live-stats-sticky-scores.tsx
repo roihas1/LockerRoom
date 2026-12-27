@@ -71,7 +71,7 @@ export function LiveStatsStickyScores({
           </p>
           <LiveStatsEditableNumber
             value={teamScore}
-            label={`${he.admin.liveStats.editScore} · ${teamName}`}
+            label={`${he.admin.liveStats.editScore}: ${teamName}`}
             disabled={disabled}
             onCommit={onTeamScore}
             className="font-display text-4xl leading-none font-bold"
@@ -86,7 +86,7 @@ export function LiveStatsStickyScores({
           </p>
           <LiveStatsEditableNumber
             value={opponentScore}
-            label={`${he.admin.liveStats.editScore} · ${opponentName}`}
+            label={`${he.admin.liveStats.editScore}: ${opponentName}`}
             disabled={disabled}
             onCommit={onOpponentScore}
             className="font-display text-4xl leading-none font-bold"

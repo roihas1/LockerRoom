@@ -1,5 +1,4 @@
 import { Bell } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { he } from "@/config/strings";
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { getData } from "@/lib/data";
@@ -68,13 +67,15 @@ export default async function AdminNotificationsPage() {
                       {item.body}
                     </p>
                   ) : null}
-                  <p className="mt-1 text-xs text-muted">
-                    {formatShortDate(item.created_at)} · {formatTime(item.created_at)} ·{" "}
-                    {BROADCAST_LINKS.find((l) => l.url === item.url)?.label ?? item.url}
+                  <p className="mt-1 flex flex-wrap gap-x-3 text-xs text-muted">
+                    <span>
+                      {formatShortDate(item.created_at)} {formatTime(item.created_at)}
+                    </span>
+                    <span>{BROADCAST_LINKS.find((l) => l.url === item.url)?.label ?? item.url}</span>
                   </p>
                 </div>
                 <div className="flex shrink-0 flex-col items-end gap-2">
-                  <Badge tone={item.sent_count > 0 ? "win" : "neutral"}>{t.historyCount(item.sent_count)}</Badge>
+                  <span className={item.sent_count > 0 ? "text-xs text-muted" : "text-xs font-semibold text-warning"}>{t.historyCount(item.sent_count)}</span>
                   <ResendButton broadcastId={item.id} title={item.title} devices={devices ?? 0} disabled={demo || !devices} />
                 </div>
               </li>

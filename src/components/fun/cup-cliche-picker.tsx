@@ -16,10 +16,13 @@ const t = he.fun.cliche;
 export function CupClichePicker({
   initial,
   suggestHref,
+  heading = true,
 }: {
   initial: CupCliche | null;
   /** Optional link under the button (e.g. home → open suggest accordion). */
   suggestHref?: string;
+  /** Off on the dedicated page, where the page title already says it. */
+  heading?: boolean;
 }) {
   const [current, setCurrent] = useState<CupCliche | null>(initial);
   const [picking, startPick] = useTransition();
@@ -41,8 +44,8 @@ export function CupClichePicker({
     });
 
   return (
-    <section className="card court-bg space-y-5 p-6 text-center">
-      <p className="text-xs font-bold tracking-wide text-team">{t.title}</p>
+    <section className="card space-y-5 p-6 text-center">
+      {heading ? <h2 className="font-display text-base font-bold">{t.title}</h2> : null}
       {current ? (
         <blockquote className="space-y-3">
           <p data-user-content className="font-display text-2xl font-bold leading-snug text-balance">

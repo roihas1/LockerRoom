@@ -26,20 +26,19 @@ export default async function JoinPage() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      <header className="card court-bg space-y-3 p-6 text-center">
+      <header className="card space-y-3 p-6 text-center">
         <h1 className="font-display text-3xl font-black">{he.app.join.title}</h1>
         <p data-user-content className="font-display text-xl font-bold text-team">
           {team.name}
         </p>
-        <p className="text-muted">{he.app.join.subtitle}</p>
         <div className="flex justify-center pt-1">
-          <ShareButton path="/join" text={shareMessage.join(team)} label={he.share.invite} variant="primary" size="md" />
+          <ShareButton path="/join" text={shareMessage.join(team)} label={he.share.invite} size="md" />
         </div>
       </header>
 
       <section className="card space-y-3 p-5">
         <h2 className="font-display text-lg font-bold">{he.app.join.what}</h2>
-        <ul className="space-y-2 text-sm">
+        <ul className="list-disc space-y-2 ps-5 text-sm">
           {he.app.join.features.map((f) => (
             <li key={f}>{f}</li>
           ))}
@@ -60,7 +59,7 @@ export default async function JoinPage() {
         <p className="num text-xs text-muted" dir="ltr">
           {joinUrl.replace(/^https?:\/\//, "")}
         </p>
-        <p className="max-w-sm text-sm text-muted">{he.app.join.qrHint}</p>
+        <p className="text-sm text-muted">{he.app.join.qrHint}</p>
       </section>
     </div>
   );

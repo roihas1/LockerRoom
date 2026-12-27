@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { EmptyState } from "@/components/common/empty-state";
 import { LeagueTableView } from "@/components/standings/league-table-view";
+import { Skeleton } from "@/components/ui/skeleton";
 import { he } from "@/config/strings";
 import { fetchLeagueTableInBrowser } from "@/lib/league/table-client";
 import type { LeagueTable } from "@/lib/league/table";
@@ -41,14 +42,16 @@ export function LeagueStandingsBlock({ initial, onTitle }: Props) {
 
   if (loading) {
     return (
-      <div className="card animate-pulse p-8 text-center text-sm text-muted" aria-busy="true">
-        {he.standingsPage.loading}
+      <div className="card space-y-2 p-3" role="status" aria-label={he.standingsPage.loading} aria-busy="true">
+        {Array.from({ length: 10 }, (_, i) => (
+          <Skeleton key={i} className="h-9" />
+        ))}
       </div>
     );
   }
 
   if (!table) {
-    return <EmptyState emoji="🏆" title={he.empty.standings.title} text={he.empty.standings.text} />;
+    return <EmptyState title={he.empty.standings.title} text={he.empty.standings.text} />;
   }
 
   return <LeagueTableView table={table} />;

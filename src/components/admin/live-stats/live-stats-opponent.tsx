@@ -38,7 +38,7 @@ export function LiveStatsOpponent({
             aria-live="polite"
             className={cn("min-h-4 truncate text-[11px] font-bold", label ? "text-loss motion-safe:animate-fade-up" : "text-transparent")}
           >
-            {label ?? "·"}
+            {label ?? "\u00a0"}
           </p>
         </div>
         <div className="grid flex-1 grid-cols-4 gap-2">

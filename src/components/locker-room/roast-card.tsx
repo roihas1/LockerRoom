@@ -1,3 +1,4 @@
+import { Flame, ThumbsUp } from "lucide-react";
 import Link from "next/link";
 import { he } from "@/config/strings";
 import { isRoastPost, parseRoastBody, type ParsedRoastLine } from "@/lib/fun/roasts";
@@ -17,6 +18,8 @@ function RoastLineRow({
   const rest =
     label && line.text.startsWith(label) ? line.text.slice(label.length).replace(/^[\s:·,]+/, "") : line.text;
 
+  const Icon = isPraise ? ThumbsUp : Flame;
+
   return (
     <li
       className={cn(
@@ -24,9 +27,11 @@ function RoastLineRow({
         isPraise ? "bg-win/10 text-text" : "bg-surface-2 text-text/95",
       )}
     >
-      <span aria-hidden className="shrink-0">
-        {isPraise ? "✨" : "🔥"}
-      </span>
+      <Icon
+        className={cn("mt-1 size-4 shrink-0", isPraise ? "text-win" : "text-muted")}
+        role="img"
+        aria-label={isPraise ? he.fun.roast.toneLabels.praise : he.fun.roast.toneLabels.roast}
+      />
       <span className="min-w-0">
         {player && label ? (
           <>

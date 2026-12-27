@@ -9,13 +9,13 @@ export function PlayerOfGameCard({ player, line, note }: { player: Player; line:
   return (
     <Link
       href={`/players/${player.id}`}
-      className="card group relative flex overflow-hidden shadow-glow transition-transform motion-safe:hover:-translate-y-0.5"
+      className="card group relative flex overflow-hidden transition-transform hover:border-team/50 motion-safe:hover:-translate-y-0.5"
     >
       <div className="relative w-32 shrink-0 bg-surface-2 sm:w-40">
         <MediaImage media={player.photo} fallback="/placeholders/player.svg" alt={he.media.playerPhoto(player.name)} sizes="160px" />
       </div>
       <div className="flex min-w-0 flex-1 flex-col justify-center gap-2 p-4">
-        <span className="text-xs font-bold tracking-wide text-team">⭐ {he.games.playerOfGame}</span>
+        <span className="text-xs font-semibold text-muted">{he.games.playerOfGame}</span>
         <p className="flex items-baseline gap-2">
           <span className="num text-2xl font-black text-team/80">#{player.jerseyNumber}</span>
           <span data-user-content className="truncate font-display text-xl font-extrabold">

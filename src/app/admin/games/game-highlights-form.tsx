@@ -54,7 +54,7 @@ export function GameHighlightsForm({
           <option value="">{he.admin.gameForm.none}</option>
           {potgCandidates.map((p) => (
             <option key={p.id} value={p.id} data-user-content>
-              {p.jerseyNumber != null ? `#${p.jerseyNumber} · ` : ""}
+              {p.jerseyNumber != null ? `#${p.jerseyNumber} ` : ""}
               {p.name}
             </option>
           ))}

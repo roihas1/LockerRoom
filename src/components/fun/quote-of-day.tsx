@@ -24,7 +24,6 @@ export function QuoteOfDay({ players, coaches }: { players: Player[]; coaches: C
         </div>
         <div className="card relative flex-1 rounded-es-none p-4 transition-colors group-hover:border-team/50">
           <p className="mb-1 text-xs font-bold text-team">
-            <span aria-hidden>💬 </span>
             {he.fun.quoteOfDay}
           </p>
           <p data-user-content className="font-display text-lg leading-snug font-extrabold md:text-xl">

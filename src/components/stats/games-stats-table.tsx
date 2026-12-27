@@ -84,7 +84,7 @@ export function GamesStatsTable({
 
   return (
     <div className="card overflow-hidden">
-      <div className="overflow-x-auto scrollbar-none">
+      <div className="scroll-fade-x scrollbar-none">
         <table className="w-full min-w-max text-sm">
           <caption className="sr-only">{he.statsPage.games}</caption>
           <thead>
@@ -95,7 +95,7 @@ export function GamesStatsTable({
               <SortableTh label={he.stats.rebounds} active={sort === "reb"} dir={dir} onSort={() => onSort("reb")} />
               <SortableTh label={he.stats.assists} active={sort === "ast"} dir={dir} onSort={() => onSort("ast")} />
               <SortableTh label={he.stats.fg} active={sort === "fg"} dir={dir} onSort={() => onSort("fg")} />
-              <SortableTh label={he.stats.pir} abbr="PIR" active={sort === "pir"} dir={dir} onSort={() => onSort("pir")} />
+              <SortableTh label={he.stats.pir} active={sort === "pir"} dir={dir} onSort={() => onSort("pir")} />
               <SortableTh label={he.games.topScorer} active={sort === "top"} dir={dir} onSort={() => onSort("top")} align="start" />
             </tr>
           </thead>
@@ -107,8 +107,8 @@ export function GamesStatsTable({
                     {r.game.opponent}
                   </Link>
                 </th>
-                <td className={cn("num px-2.5 py-2.5 text-center text-muted", sort === "date" && "font-bold text-team")}>{formatShortDate(r.game.tipoffAt)}</td>
-                <td className={cn("px-2.5 py-2.5 text-center", sort === "result" && "font-bold")}>
+                <td className={cn("num px-2.5 py-2.5 text-center text-muted", sort === "date" && "text-team")}>{formatShortDate(r.game.tipoffAt)}</td>
+                <td className={cn("px-2.5 py-2.5 text-center", sort === "result" && "text-team")}>
                   <span className="inline-flex items-center gap-2">
                     <ResultBadge game={r.game} />
                     <bdi dir="ltr" className="num font-bold">
@@ -116,11 +116,11 @@ export function GamesStatsTable({
                     </bdi>
                   </span>
                 </td>
-                <td className={cn("num px-2.5 py-2.5 text-center", sort === "reb" && "font-bold text-team")}>{r.rebounds}</td>
-                <td className={cn("num px-2.5 py-2.5 text-center", sort === "ast" && "font-bold text-team")}>{r.assists}</td>
-                <td className={cn("num px-2.5 py-2.5 text-center", sort === "fg" && "font-bold text-team")}>{formatPercent(r.fgPct)}</td>
-                <td className={cn("num px-2.5 py-2.5 text-center", sort === "pir" && "font-bold text-team")}>{r.pir}</td>
-                <td className={cn("px-3 py-2.5", sort === "top" && "font-bold text-team")}>
+                <td className={cn("num px-2.5 py-2.5 text-center", sort === "reb" && "text-team")}>{r.rebounds}</td>
+                <td className={cn("num px-2.5 py-2.5 text-center", sort === "ast" && "text-team")}>{r.assists}</td>
+                <td className={cn("num px-2.5 py-2.5 text-center", sort === "fg" && "text-team")}>{formatPercent(r.fgPct)}</td>
+                <td className={cn("num px-2.5 py-2.5 text-center", sort === "pir" && "text-team")}>{r.pir}</td>
+                <td className={cn("px-3 py-2.5", sort === "top" && "text-team")}>
                   {r.topName && r.topPoints != null ? (
                     <span>
                       <span data-user-content>{r.topName}</span> <span className="num font-bold">{r.topPoints}</span>

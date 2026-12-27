@@ -19,7 +19,7 @@ export function SiteHeader({ team }: { team: Team }) {
             <span data-user-content className="block truncate font-display text-base font-extrabold">
               {team.name}
             </span>
-            <span className="block text-[10px] font-semibold tracking-[0.2em] text-team uppercase">{he.brandSubtitle}</span>
+            <span className="block text-[11px] font-semibold text-muted">{he.brandSubtitle}</span>
           </span>
         </Link>
         <div className="flex items-center gap-3">

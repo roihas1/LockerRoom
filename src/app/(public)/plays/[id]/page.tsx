@@ -6,7 +6,6 @@ import { MediaImage } from "@/components/common/media-image";
 import { SectionHeader } from "@/components/common/section-header";
 import { ShareButton } from "@/components/common/share-button";
 import { VideoPlayer } from "@/components/media/video-player";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { difficultyLabels, exerciseCategoryLabels } from "@/config/labels";
 import { he } from "@/config/strings";
@@ -31,16 +30,6 @@ export default async function ExercisePage({ params }: PageProps<"/plays/[id]">)
     <article className="mx-auto max-w-3xl space-y-6">
       <BackLink href="/plays" label={he.training.title} />
       <header className="space-y-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <Link href={`/plays?category=${exercise.category}`}>
-            <Badge tone="team">{exerciseCategoryLabels[exercise.category]}</Badge>
-          </Link>
-          {exercise.difficulty ? (
-            <Badge>
-              {he.training.difficulty}: {difficultyLabels[exercise.difficulty]}
-            </Badge>
-          ) : null}
-        </div>
         <div className="flex items-start justify-between gap-3">
           <h1 data-user-content className="font-display text-3xl font-black md:text-4xl">
             {exercise.title}
@@ -54,6 +43,16 @@ export default async function ExercisePage({ params }: PageProps<"/plays/[id]">)
             <ShareButton path={`/plays/${exercise.id}`} text={shareMessage.play(exercise)} title={exercise.title} />
           </div>
         </div>
+        <p className="flex flex-wrap items-center gap-x-4 text-sm font-semibold text-muted">
+          <Link href={`/plays?category=${exercise.category}`} className="text-team hover:underline">
+            {exerciseCategoryLabels[exercise.category]}
+          </Link>
+          {exercise.difficulty ? (
+            <span>
+              {he.training.difficulty}: {difficultyLabels[exercise.difficulty]}
+            </span>
+          ) : null}
+        </p>
       </header>
 
       {exercise.video ? (
@@ -65,8 +64,8 @@ export default async function ExercisePage({ params }: PageProps<"/plays/[id]">)
       )}
 
       {exercise.description ? (
-        <section className="card p-5">
-          <h2 className="mb-1 text-sm font-bold text-team">{he.training.goal}</h2>
+        <section>
+          <SectionHeader title={he.training.goal} />
           <p data-user-content className="text-lg leading-relaxed">
             {exercise.description}
           </p>
@@ -92,11 +91,10 @@ export default async function ExercisePage({ params }: PageProps<"/plays/[id]">)
       {exercise.coachingPoints.length ? (
         <section>
           <SectionHeader title={he.training.coachingPoints} />
-          <ul className="card divide-y divide-border">
+          <ul className="list-disc space-y-2 ps-5">
             {exercise.coachingPoints.map((p, i) => (
-              <li key={i} className="flex items-center gap-3 p-4">
-                <span className="size-2 shrink-0 rounded-full bg-team-2" aria-hidden />
-                <span data-user-content>{p}</span>
+              <li key={i} data-user-content>
+                {p}
               </li>
             ))}
           </ul>

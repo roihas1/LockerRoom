@@ -69,8 +69,7 @@ export function PlayerGameLogTable({
 
   return (
     <div className="card overflow-hidden">
-      {fromEvents ? <p className="border-b border-border px-3 py-2 text-[11px] text-muted">{he.live.scoringFromEvents}</p> : null}
-      <div className="overflow-x-auto scrollbar-none">
+      <div className="scroll-fade-x scrollbar-none">
         <table className="w-full min-w-max text-sm">
           <caption className="sr-only">{he.roster.gameLog}</caption>
           <thead>
@@ -81,9 +80,9 @@ export function PlayerGameLogTable({
               <SortableTh label={he.stats.assists} active={sort === "ast"} dir={dir} onSort={() => onSort("ast")} />
               {fromEvents ? (
                 <>
-                  <SortableTh label={he.live.twos} abbr={he.live.twosAbbr} active={sort === "twoEvt"} dir={dir} onSort={() => onSort("twoEvt")} />
-                  <SortableTh label={he.stats.three} abbr="3PT" active={sort === "threeEvt"} dir={dir} onSort={() => onSort("threeEvt")} />
-                  <SortableTh label={he.stats.ft} abbr="FT" active={sort === "ftEvt"} dir={dir} onSort={() => onSort("ftEvt")} />
+                  <SortableTh label={he.live.twos} active={sort === "twoEvt"} dir={dir} onSort={() => onSort("twoEvt")} />
+                  <SortableTh label={he.stats.three} active={sort === "threeEvt"} dir={dir} onSort={() => onSort("threeEvt")} />
+                  <SortableTh label={he.stats.ft} active={sort === "ftEvt"} dir={dir} onSort={() => onSort("ftEvt")} />
                 </>
               ) : null}
               {showManualShooting ? (
@@ -92,7 +91,7 @@ export function PlayerGameLogTable({
                   <SortableTh label={he.stats.three} active={sort === "three"} dir={dir} onSort={() => onSort("three")} />
                 </>
               ) : null}
-              <SortableTh label={he.stats.pir} abbr="PIR" active={sort === "pir"} dir={dir} onSort={() => onSort("pir")} />
+              <SortableTh label={he.stats.pir} active={sort === "pir"} dir={dir} onSort={() => onSort("pir")} />
             </tr>
           </thead>
           <tbody>
@@ -111,26 +110,26 @@ export function PlayerGameLogTable({
                     </Link>
                   </th>
                   <td className={cn("num px-2.5 py-2.5 text-center", sort === "pts" ? "font-bold text-team" : "font-bold")}>{line.points}</td>
-                  <td className={cn("num px-2.5 py-2.5 text-center", sort === "reb" && "font-bold text-team")}>{line.rebounds}</td>
-                  <td className={cn("num px-2.5 py-2.5 text-center", sort === "ast" && "font-bold text-team")}>{line.assists}</td>
+                  <td className={cn("num px-2.5 py-2.5 text-center", sort === "reb" && "text-team")}>{line.rebounds}</td>
+                  <td className={cn("num px-2.5 py-2.5 text-center", sort === "ast" && "text-team")}>{line.assists}</td>
                   {fromEvents ? (
                     <>
-                      <td className={cn("num px-2.5 py-2.5 text-center", sort === "twoEvt" && "font-bold text-team")}>{formatInt(scoring.two)}</td>
-                      <td className={cn("num px-2.5 py-2.5 text-center", sort === "threeEvt" && "font-bold text-team")}>{formatInt(scoring.three)}</td>
-                      <td className={cn("num px-2.5 py-2.5 text-center", sort === "ftEvt" && "font-bold text-team")}>{formatInt(scoring.ft)}</td>
+                      <td className={cn("num px-2.5 py-2.5 text-center", sort === "twoEvt" && "text-team")}>{formatInt(scoring.two)}</td>
+                      <td className={cn("num px-2.5 py-2.5 text-center", sort === "threeEvt" && "text-team")}>{formatInt(scoring.three)}</td>
+                      <td className={cn("num px-2.5 py-2.5 text-center", sort === "ftEvt" && "text-team")}>{formatInt(scoring.ft)}</td>
                     </>
                   ) : null}
                   {showManualShooting ? (
                     <>
-                      <td className={cn("num px-2.5 py-2.5 text-center", sort === "fg" && "font-bold text-team")}>
+                      <td className={cn("num px-2.5 py-2.5 text-center", sort === "fg" && "text-team")}>
                         <bdi dir="ltr">{formatSplit(line.fgMade, line.fgAttempted)}</bdi>
                       </td>
-                      <td className={cn("num px-2.5 py-2.5 text-center", sort === "three" && "font-bold text-team")}>
+                      <td className={cn("num px-2.5 py-2.5 text-center", sort === "three" && "text-team")}>
                         <bdi dir="ltr">{formatSplit(line.threeMade, line.threeAttempted)}</bdi>
                       </td>
                     </>
                   ) : null}
-                  <td className={cn("num px-2.5 py-2.5 text-center", sort === "pir" && "font-bold text-team")}>{computePir(line)}</td>
+                  <td className={cn("num px-2.5 py-2.5 text-center", sort === "pir" && "text-team")}>{computePir(line)}</td>
                 </tr>
               );
             })}

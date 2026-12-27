@@ -36,8 +36,6 @@
   --font-sans: var(--font-heebo), system-ui, sans-serif;
 
   --radius-card: 0.875rem;
-  --shadow-glow: 0 0 0 1px color-mix(in oklab, var(--team-primary) 35%, transparent),
-    0 10px 40px -12px color-mix(in oklab, var(--team-primary) 55%, transparent);
 }
 
 @theme {
@@ -210,13 +208,6 @@
   font-family: var(--font-display);
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum";
-}
-
-@utility court-bg {
-  background-image:
-    radial-gradient(ellipse 80% 60% at 50% -10%, color-mix(in oklab, var(--team-primary) 28%, transparent), transparent 70%),
-    radial-gradient(circle at 50% 120%, transparent 38%, rgb(255 255 255 / 0.05) 38.3%, transparent 38.8%),
-    linear-gradient(180deg, #111318 0%, #0a0b0d 100%);
 }
 
 @utility card {

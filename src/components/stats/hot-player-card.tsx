@@ -1,3 +1,4 @@
+import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import { MediaImage } from "@/components/common/media-image";
 import { PlayerTag } from "@/components/players/player-tag";
@@ -6,22 +7,11 @@ import type { HotPlayerResult } from "@/lib/stats/trends";
 import { formatAverage } from "@/lib/utils/numbers";
 import type { Player } from "@/types/domain";
 
-export function HotPlayerCard({
-  hot,
-  player,
-  compact = false,
-}: {
-  hot: HotPlayerResult;
-  player: Player | undefined;
-  compact?: boolean;
-}) {
+export function HotPlayerCard({ hot, player }: { hot: HotPlayerResult; player: Player | undefined }) {
   if (!player) return null;
 
   return (
-    <section className="card overflow-hidden border-team/40 bg-linear-to-l from-team/15 via-transparent to-transparent">
-      <header className="border-b border-border/60 px-4 py-3">
-        <p className="text-sm text-muted">{he.statsPage.hotPlayer.subtitle}</p>
-      </header>
+    <section className="card overflow-hidden">
       <Link href={`/players/${player.id}`} className="flex items-center gap-3 p-4 hover:bg-surface-2/60">
         <div className="relative size-16 shrink-0 overflow-hidden rounded-full bg-surface-3 ring-2 ring-team/70">
           <MediaImage
@@ -40,9 +30,6 @@ export function HotPlayerCard({
             <PlayerTag player={player} className="truncate" />
             <span>{he.statsPage.hotPlayer.windowHint(hot.gamesPlayed, hot.windowGames)}</span>
           </p>
-          {!compact ? (
-            <p className="mt-1 text-sm font-semibold text-team">{he.statsPage.hotPlayer.toPlayer}</p>
-          ) : null}
         </div>
         <p className="text-end">
           <bdi dir="ltr" className="num block text-3xl leading-none font-black text-team">
@@ -50,6 +37,7 @@ export function HotPlayerCard({
           </bdi>
           <span className="text-[11px] text-muted">{he.stats.pir}</span>
         </p>
+        <ChevronLeft className="size-4 shrink-0 text-muted" aria-hidden />
       </Link>
       <dl className="grid grid-cols-3 gap-px border-t border-border bg-border/40 text-center text-sm">
         <div className="bg-surface px-2 py-3">

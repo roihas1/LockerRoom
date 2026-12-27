@@ -198,8 +198,7 @@ export function ScoreFlowChart({ flow, playerNames }: { flow: FlowPoint[]; playe
                 fill="none"
                 stroke={seg.tone === "team" ? "var(--color-team)" : "var(--color-loss)"}
                 strokeWidth={2}
-                strokeLinecap="round"
-                strokeLinejoin="round"
+                strokeLinejoin="miter"
                 vectorEffect="non-scaling-stroke"
               />
             ))}
@@ -219,7 +218,7 @@ export function ScoreFlowChart({ flow, playerNames }: { flow: FlowPoint[]; playe
           <span
             aria-hidden
             className={cn(
-              "pointer-events-none absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-surface",
+              "pointer-events-none absolute size-2.5 -translate-x-1/2 -translate-y-1/2 ring-2 ring-surface",
               final > 0 ? "bg-team" : final < 0 ? "bg-loss" : "bg-text",
             )}
             style={{ insetInlineStart: "100%", top: `${topPct(final)}%` }}
@@ -235,7 +234,7 @@ export function ScoreFlowChart({ flow, playerNames }: { flow: FlowPoint[]; playe
               <span
                 aria-hidden
                 className={cn(
-                  "pointer-events-none absolute size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-text",
+                  "pointer-events-none absolute size-3.5 -translate-x-1/2 -translate-y-1/2 ring-2 ring-text",
                   pickedMargin > 0 ? "bg-team" : pickedMargin < 0 ? "bg-loss" : "bg-text",
                 )}
                 style={{ insetInlineStart: `${xPct(picked)}%`, top: `${topPct(pickedMargin)}%` }}
@@ -268,7 +267,6 @@ export function ScoreFlowChart({ flow, playerNames }: { flow: FlowPoint[]; playe
             {he.live.analysis.flowBehind}
           </li>
         </ul>
-        <p>{he.live.analysis.flowHint}</p>
         <p id={summaryId} className="sr-only">
           {summary}
         </p>

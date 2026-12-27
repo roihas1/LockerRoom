@@ -73,7 +73,7 @@ export function StatsDesktopTable({
   }
 
   return (
-    <div className="hidden overflow-x-auto md:block">
+    <div className="scroll-fade-x scrollbar-none hidden md:block">
       <table className="w-full min-w-[640px] border-separate border-spacing-0 text-sm">
         <thead>
           <tr className="text-muted">

@@ -8,7 +8,6 @@ import { cn } from "@/lib/utils/cn";
 /** Clickable stats-table header; active column shows asc/desc arrow. */
 export function SortableTh({
   label,
-  abbr,
   active,
   dir = "desc",
   onSort,
@@ -16,7 +15,6 @@ export function SortableTh({
   sticky,
 }: {
   label: string;
-  abbr?: string;
   active: boolean;
   dir?: SortDir;
   onSort: () => void;
@@ -34,17 +32,15 @@ export function SortableTh({
         type="button"
         onClick={onSort}
         className={cn(
-          "flex w-full flex-col px-2.5 py-2.5 hover:text-text",
-          align === "start" ? "items-start px-3" : "items-center",
+          "flex w-full items-center gap-0.5 px-2.5 py-2.5 hover:text-text",
+          align === "start" ? "justify-start px-3" : "justify-center",
           active && "text-team",
         )}
         aria-label={`${he.statsPage.sortBy} ${label}`}
       >
-        <span className="flex items-center gap-0.5">
-          {label}
-          {active ? <Arrow className="size-3" aria-hidden /> : null}
-        </span>
-        {abbr ? <span className="text-[10px] tracking-wider opacity-70">{abbr}</span> : null}
+        {label}
+        {/* Always laid out, so choosing a column never shifts the others. */}
+        <Arrow className={cn("size-3", !active && "invisible")} aria-hidden />
       </button>
     </th>
   );

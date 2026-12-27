@@ -100,7 +100,7 @@ function ChipNav({ pathname, links }: { pathname: string; links: NavLink[] }) {
                 className={cn(
                   "flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-semibold whitespace-nowrap transition-colors",
                   active
-                    ? "border-team bg-team text-black shadow-sm shadow-team/30"
+                    ? "border-team bg-team text-black"
                     : "border-border bg-surface-2 text-muted hover:border-team/50 hover:text-text",
                 )}
               >

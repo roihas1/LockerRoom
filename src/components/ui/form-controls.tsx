@@ -1,4 +1,5 @@
 import type { ComponentProps, ReactNode } from "react";
+import { InfoTip } from "@/components/common/info-tip";
 import { cn } from "@/lib/utils/cn";
 
 const fieldBase =
@@ -42,9 +43,11 @@ export function Field({
   const message = Array.isArray(error) ? error[0] : error;
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
-      <Label htmlFor={htmlFor}>{label}</Label>
+      <div className="flex items-center gap-1">
+        <Label htmlFor={htmlFor}>{label}</Label>
+        {hint ? <InfoTip label={label} text={hint} /> : null}
+      </div>
       {children}
-      {hint && !message ? <p className="text-xs text-muted">{hint}</p> : null}
       {message ? (
         <p role="alert" className="text-xs text-loss">
           {message}

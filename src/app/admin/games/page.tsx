@@ -45,17 +45,16 @@ export default async function AdminGamesPage() {
                   <p className="font-semibold" data-user-content>
                     {he.result.vs} {g.opponent}
                   </p>
-                  <p className="text-xs text-muted num">
-                    {formatShortDate(g.tipoffAt)} · {formatTime(g.tipoffAt)} · {gameStatusLabels[g.status]}
+                  <p className="num flex flex-wrap gap-x-3 text-xs text-muted">
+                    <span>
+                      {formatShortDate(g.tipoffAt)} {formatTime(g.tipoffAt)}
+                    </span>
+                    <span>{gameStatusLabels[g.status]}</span>
                   </p>
                 </div>
               </Link>
               <div className="flex flex-wrap items-center gap-2">
-                {g.isPublished ? (
-                  <Badge tone="win">{he.admin.published}</Badge>
-                ) : (
-                  <Badge tone="warning">{he.admin.draft}</Badge>
-                )}
+                {g.isPublished ? null : <Badge tone="warning">{he.admin.draft}</Badge>}
                 {g.status === "final" && g.teamScore != null && g.opponentScore != null ? (
                   <span className="num font-display text-lg font-bold">
                     {g.teamScore}:{g.opponentScore}

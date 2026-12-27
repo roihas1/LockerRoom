@@ -198,7 +198,7 @@ export function LiveStatsApp({
       ...state,
       periodEnds: [...state.periodEnds, { period: periodToEnd, teamScore: state.teamScore, opponentScore: state.opponentScore }],
     });
-    toast.success(he.admin.liveStats.periodEnded(name, state.teamScore, state.opponentScore));
+    toast.success(he.admin.liveStats.periodEnded(name), { description: `${state.teamScore}–${state.opponentScore}` });
   };
 
   const scoringDisabled = demo || readOnly || !isLive;
@@ -213,7 +213,7 @@ export function LiveStatsApp({
     <div className="space-y-3">
       {/* The title stays for screen readers; sighted users get the opponent and status in the scoreboard bar. */}
       <h1 className="sr-only">
-        {he.admin.liveStats.title} · {he.result.vs} {game.opponent} · {gameStatusLabels[status]}
+        {he.admin.liveStats.title} {he.result.vs} {game.opponent}, {gameStatusLabels[status]}
       </h1>
 
       <LiveStatsStickyScores

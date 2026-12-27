@@ -19,7 +19,7 @@ export function Hero({
     <section className="relative isolate -mx-4 overflow-hidden md:mx-0 md:rounded-3xl md:border md:border-border">
       <div className="absolute inset-0 -z-10">
         <MediaImage media={team.cover} fallback="/placeholders/cover.svg" alt={he.media.teamCover} sizes="(min-width: 1152px) 1152px, 100vw" className="object-[50%_20%]" priority />
-        <div className="absolute inset-0 bg-linear-to-t from-bg via-bg/75 to-bg/20" />
+        <div className="absolute inset-0 bg-bg/70" />
       </div>
       <div className="flex min-h-40 flex-col justify-end gap-3 px-5 pt-6 pb-4 md:min-h-52 md:px-8 md:pb-6">
         <div className="flex items-center gap-3">
@@ -28,7 +28,7 @@ export function Hero({
             <h1 data-user-content className="font-display text-2xl leading-tight font-black md:text-4xl">
               {team.name}
             </h1>
-            {season ? <p className="mt-0.5 text-sm font-semibold text-team">{he.home.season(season.name)}</p> : null}
+            {season ? <p className="mt-0.5 text-sm font-semibold text-muted">{he.home.season(season.name)}</p> : null}
           </div>
         </div>
         {played ? (
@@ -43,7 +43,6 @@ export function Hero({
             </div>
             {streak && streak.count > 1 ? (
               <p className={streak.type === "win" ? "rounded-full bg-win/15 px-3 py-1 text-sm font-bold text-win" : "rounded-full bg-loss/15 px-3 py-1 text-sm font-bold text-loss"}>
-                <span aria-hidden>{streak.type === "win" ? "🔥 " : "🧊 "}</span>
                 {streak.type === "win" ? he.streak.win(streak.count) : he.streak.loss(streak.count)}
               </p>
             ) : null}

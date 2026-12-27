@@ -18,7 +18,7 @@ export default async function CupClichesPage({ searchParams }: PageProps<"/cup-c
   const initial = await loadInitialCupCliche();
   return (
     <div className="space-y-6">
-      <PageHeader title={he.fun.cliche.title} subtitle={he.fun.cliche.subtitle} />
+      <PageHeader title={he.fun.cliche.title} />
       <CupClicheGenerator initial={initial} openSuggest={openSuggest} />
     </div>
   );

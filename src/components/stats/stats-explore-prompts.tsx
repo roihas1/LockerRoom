@@ -1,7 +1,8 @@
 "use client";
 
+import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { MediaImage } from "@/components/common/media-image";
 import { MilestoneCatalog } from "@/components/stats/milestone-balls";
 import { PlayerTag } from "@/components/players/player-tag";
@@ -15,10 +16,10 @@ import {
 } from "@/lib/stats/explore-prompts";
 import type { HotPlayerResult } from "@/lib/stats/trends";
 import type { ShameAward, ShameCategory } from "@/lib/stats/shame";
-import { shameEmoji } from "@/lib/stats/shame";
 import { cn } from "@/lib/utils/cn";
 import { formatShortDate } from "@/lib/utils/dates";
 import { formatAverage, formatInt, formatPercent } from "@/lib/utils/numbers";
+import { useUrlChoice } from "@/lib/utils/use-url-choice";
 import type { Media, Player } from "@/types/domain";
 
 type SlimPlayer = Pick<Player, "id" | "name" | "jerseyNumber" | "nickname" | "hashtag" | "photo">;
@@ -53,17 +54,9 @@ function playerOf(map: Record<string, SlimPlayer>, id: number): SlimPlayer | und
   return map[String(id)];
 }
 
-const promptEmoji: Record<ExplorePromptId, string> = {
-  hot: "🔥",
-  glass: "🧱",
-  pirNights: "📈",
-  shame: "🏆",
-  milestones: "🎯",
-};
-
 /** Interactive “ask a question” overview prototype for /stats. */
 export function StatsExplorePrompts({ data }: { data: ExplorePromptSnapshot }) {
-  const [active, setActive] = useState<ExplorePromptId | null>(null);
+  const [active, setActive] = useUrlChoice("question", explorePromptIds);
   const copy = he.statsPage.explore;
 
   const availability = useMemo(
@@ -82,12 +75,9 @@ export function StatsExplorePrompts({ data }: { data: ExplorePromptSnapshot }) {
     <section className="space-y-4" aria-labelledby="stats-explore-title">
       {active === null ? (
         <>
-          <header className="space-y-1">
-            <p className="text-xs font-semibold tracking-wide text-team">{copy.subtitle}</p>
-            <h2 id="stats-explore-title" className="font-display text-2xl font-extrabold md:text-3xl">
-              {copy.title}
-            </h2>
-          </header>
+          <h2 id="stats-explore-title" className="font-display text-2xl font-extrabold md:text-3xl">
+            {copy.title}
+          </h2>
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {explorePromptIds.map((id) => {
               const meta = promptMeta[id];
@@ -96,18 +86,16 @@ export function StatsExplorePrompts({ data }: { data: ExplorePromptSnapshot }) {
                   <button
                     type="button"
                     onClick={() => setActive(id)}
+                    title={meta.hint}
                     className={cn(
-                      "group flex h-full w-full flex-col gap-2 rounded-2xl border border-border bg-surface p-4 text-start transition",
+                      "group flex h-full w-full items-center justify-between gap-3 rounded-2xl border border-border bg-surface p-4 text-start transition",
                       "hover:border-team/50 hover:bg-team/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-team",
                       "motion-safe:hover:-translate-y-0.5",
                       !availability[id] && "opacity-80",
                     )}
                   >
-                    <span className="text-2xl" aria-hidden>
-                      {promptEmoji[id]}
-                    </span>
                     <span className="font-display text-lg font-extrabold group-hover:text-team">{meta.question}</span>
-                    <span className="text-sm text-muted">{meta.hint}</span>
+                    <ChevronLeft className="size-4 shrink-0 text-muted" aria-hidden />
                   </button>
                 </li>
               );
@@ -117,12 +105,9 @@ export function StatsExplorePrompts({ data }: { data: ExplorePromptSnapshot }) {
       ) : (
         <div className="space-y-4 motion-safe:animate-fade-up">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <p className="text-sm text-muted">{promptMeta[active].question}</p>
-              <h2 id="stats-explore-title" className="font-display text-xl font-extrabold md:text-2xl">
-                {promptMeta[active].answerTitle}
-              </h2>
-            </div>
+            <h2 id="stats-explore-title" className="font-display text-xl font-extrabold md:text-2xl">
+              {promptMeta[active].answerTitle}
+            </h2>
             <button
               type="button"
               onClick={() => setActive(null)}
@@ -199,9 +184,7 @@ function BallsAnswer({
                 <span data-user-content className="min-w-0 flex-1 truncate text-sm font-semibold">
                   {player.name}
                 </span>
-                <span className="num shrink-0 text-sm font-black text-team">
-                  🏀 {copy.ballsShort(row.balls)}
-                </span>
+                <span className="num shrink-0 text-sm font-black text-team">{copy.balls(row.balls)}</span>
               </Link>
             </li>
           );
@@ -220,7 +203,7 @@ function Empty({ text = he.statsPage.explore.empty }: { text?: string }) {
 function HotAnswer({ hot, player }: { hot: HotPlayerResult; player: SlimPlayer | undefined }) {
   if (!player) return <Empty />;
   return (
-    <div className="card overflow-hidden border-team/40 bg-linear-to-l from-team/15 via-transparent to-transparent">
+    <div className="card overflow-hidden">
       <Link href={`/players/${player.id}`} className="flex items-center gap-3 p-4 hover:bg-surface-2/60">
         <Avatar photo={player.photo} name={player.name} ring="ring-team/70" />
         <div className="min-w-0 flex-1">
@@ -264,27 +247,20 @@ function LeaderList({
   moreHref: string;
   moreLabel: string;
 }) {
-  const max = rows[0]?.value ?? 1;
   return (
     <div className="space-y-3">
       <ol className="card divide-y divide-border overflow-hidden">
         {rows.map((row, i) => {
           const player = playerOf(playersById, row.playerId);
           if (!player) return null;
-          const width = Math.max(8, Math.round((row.value / max) * 100));
           return (
             <li key={row.playerId}>
               <Link href={`/players/${player.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-surface-2">
                 <span className="num w-5 text-sm text-muted">{i + 1}</span>
                 <Avatar photo={player.photo} name={player.name} size="sm" />
-                <div className="min-w-0 flex-1 space-y-1.5">
-                  <p data-user-content className="truncate font-semibold">
-                    {player.name}
-                  </p>
-                  <div className="h-1.5 overflow-hidden rounded-full bg-surface-3" aria-hidden>
-                    <div className="h-full rounded-full bg-team" style={{ width: `${width}%` }} />
-                  </div>
-                </div>
+                <p data-user-content className="min-w-0 flex-1 truncate font-semibold">
+                  {player.name}
+                </p>
                 <p className="text-end">
                   <bdi dir="ltr" className="num block text-xl font-black text-team">
                     {format(row.value)}
@@ -330,10 +306,11 @@ function PirNightsList({
                   <p data-user-content className="truncate font-display font-bold">
                     {player.name}
                   </p>
-                  <p className="truncate text-xs text-muted">
-                    {he.result.vs} <span data-user-content>{n.opponent}</span>
-                    {" · "}
-                    <span className="num">{formatShortDate(n.tipoffAt)}</span>
+                  <p className="flex gap-3 text-xs text-muted">
+                    <span className="truncate">
+                      {he.result.vs} <span data-user-content>{n.opponent}</span>
+                    </span>
+                    <span className="num shrink-0">{formatShortDate(n.tipoffAt)}</span>
                   </p>
                   <p className="mt-0.5 text-xs text-muted">
                     <bdi dir="ltr" className="num">
@@ -373,9 +350,6 @@ function ShameList({ awards, playersById }: { awards: ShameAward[]; playersById:
                 i % 2 === 0 ? "motion-safe:-rotate-1" : "motion-safe:rotate-1",
               )}
             >
-              <span className="text-3xl" aria-hidden>
-                {shameEmoji[a.category]}
-              </span>
               <div className="min-w-0 flex-1">
                 <p className="font-display font-extrabold text-warning">{copy.label}</p>
                 <p data-user-content className="truncate font-semibold">

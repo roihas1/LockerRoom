@@ -74,7 +74,7 @@ export function LiveGamePanel({
 
   return (
     <>
-      <header className="card court-bg overflow-hidden p-5 md:p-8">
+      <header className="card overflow-hidden p-5 md:p-8">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-2 text-sm text-muted">
           {kindLabel}
           <LiveGameSubscriber gameId={gameId} onRefresh={onRefresh} />
@@ -84,7 +84,7 @@ export function LiveGamePanel({
         {actionRow}
       </header>
       <section>
-        <SectionHeader title={he.live.playByPlay} icon={<span aria-hidden>🔴</span>} />
+        <SectionHeader title={he.live.playByPlay} />
         <PlayByPlay events={events} players={players} periods={periods} />
       </section>
       {afterPlayByPlay}
@@ -93,7 +93,7 @@ export function LiveGamePanel({
         {lines.length ? (
           <BoxScoreTable lines={lines} players={players} potgId={game.playerOfGameId} events={events} />
         ) : (
-          <EmptyState emoji="📋" title={he.empty.boxScore.title} text={he.empty.boxScore.text} />
+          <EmptyState title={he.empty.boxScore.title} text={he.empty.boxScore.text} />
         )}
       </section>
       {lines.length ? (

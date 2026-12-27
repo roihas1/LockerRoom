@@ -41,9 +41,9 @@ export function formatTime(iso: string): string {
   return timeFmt.format(new Date(iso));
 }
 
-/** e.g. "יום חמישי · 20:30" */
+/** e.g. "יום חמישי ב־20:30" */
 export function formatGameMoment(iso: string): string {
-  return `${formatWeekday(iso)} · ${formatTime(iso)}`;
+  return `${formatWeekday(iso)} ב־${formatTime(iso)}`;
 }
 
 function israelParts(date: Date) {

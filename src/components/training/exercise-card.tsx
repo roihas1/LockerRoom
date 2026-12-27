@@ -1,14 +1,13 @@
 import Link from "next/link";
 import { Play } from "lucide-react";
 import { MediaImage } from "@/components/common/media-image";
-import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { difficultyLabels, exerciseCategoryLabels } from "@/config/labels";
 import { he } from "@/config/strings";
 import { cn } from "@/lib/utils/cn";
 import type { Exercise } from "@/types/domain";
 
-const difficultyTone = { easy: "win", medium: "warning", hard: "loss" } as const;
+const difficultyTone = { easy: "text-win", medium: "text-warning", hard: "text-loss" } as const;
 
 export function ExerciseCard({ exercise }: { exercise: Exercise }) {
   return (
@@ -29,13 +28,13 @@ export function ExerciseCard({ exercise }: { exercise: Exercise }) {
           ) : null}
         </div>
         <div className="space-y-2 p-4 pb-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge tone="team">{exerciseCategoryLabels[exercise.category]}</Badge>
-            {exercise.difficulty ? <Badge tone={difficultyTone[exercise.difficulty]}>{difficultyLabels[exercise.difficulty]}</Badge> : null}
-          </div>
           <h2 data-user-content className="font-display text-lg font-extrabold group-hover:text-team">
             {exercise.title}
           </h2>
+          <p className="flex flex-wrap gap-x-3 text-xs font-semibold text-muted">
+            <span>{exerciseCategoryLabels[exercise.category]}</span>
+            {exercise.difficulty ? <span className={difficultyTone[exercise.difficulty]}>{difficultyLabels[exercise.difficulty]}</span> : null}
+          </p>
           {exercise.description ? (
             <p data-user-content className="line-clamp-2 text-sm text-muted">
               {exercise.description}

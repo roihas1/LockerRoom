@@ -37,7 +37,7 @@ export default async function AdminAwardsPage() {
                   {award.emoji ? `${award.emoji} ` : ""}
                   {award.title}
                 </span>
-                <Badge tone={award.isPublished ? "win" : "neutral"}>{award.isPublished ? he.admin.published : he.admin.draft}</Badge>
+                {award.isPublished ? null : <Badge tone="warning">{he.admin.draft}</Badge>}
               </Link>
             </li>
           ))}

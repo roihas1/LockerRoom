@@ -33,7 +33,7 @@ export default async function LockerRoomPage({ searchParams }: PageProps<"/locke
 
   return (
     <PullToRefresh>
-      <PageHeader title={`🔥 ${he.locker.title}`} subtitle={he.locker.subtitle} />
+      <PageHeader title={he.locker.title} />
       <FilterChips
         label={he.admin.postForm.type}
         items={[
@@ -55,7 +55,7 @@ export default async function LockerRoomPage({ searchParams }: PageProps<"/locke
           ) : null}
         </div>
       ) : (
-        <EmptyState emoji="🤫" title={he.empty.posts.title} text={he.empty.posts.text} />
+        <EmptyState title={he.empty.posts.title} text={he.empty.posts.text} />
       )}
     </PullToRefresh>
   );

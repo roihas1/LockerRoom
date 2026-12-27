@@ -37,7 +37,7 @@ export default async function AdminLockerRoomPage() {
                 <div className="flex items-center gap-2 text-sm">
                   <span className="text-muted">{postTypeLabels[post.type]}</span>
                   {post.isPinned ? <Badge tone="team">{he.locker.pinned}</Badge> : null}
-                  <Badge tone={post.isPublished ? "win" : "neutral"}>{post.isPublished ? he.admin.published : he.admin.draft}</Badge>
+                  {post.isPublished ? null : <Badge tone="warning">{he.admin.draft}</Badge>}
                 </div>
               </Link>
             </li>

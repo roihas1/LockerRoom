@@ -13,7 +13,7 @@ export function liveTapLabel(kind: LiveTapKind, delta: number): string {
     case "points":
       return `${sign}${n} ${he.stats.points}`;
     case "opponent_points":
-      return `${sign}${n} · ${he.live.scoringOpponent}`;
+      return `${sign}${n} ${he.live.scoringOpponent}`;
     case "rebounds":
       return `${sign} ${he.stats.reboundsLong}`;
     case "assists":

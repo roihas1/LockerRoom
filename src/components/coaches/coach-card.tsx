@@ -27,7 +27,6 @@ export function CoachCard({ coach }: { coach: Coach }) {
       </div>
       <div className="flex min-w-0 flex-1 flex-col justify-center gap-1 p-4">
         <span className="text-xs font-bold text-team">
-          <span aria-hidden>📋 </span>
           <span data-user-content>{coach.role ?? he.roster.coach}</span>
         </span>
         <p data-user-content className="font-display text-xl leading-tight font-extrabold">
@@ -41,7 +40,6 @@ export function CoachCard({ coach }: { coach: Coach }) {
         ) : null}
         {coach.quote ? (
           <p className="mt-1 rounded-xl rounded-ss-none bg-surface-2 px-3 py-2 text-xs font-semibold">
-            <span aria-hidden>💬 </span>
             <span data-user-content>{coach.quote}</span>
           </p>
         ) : null}

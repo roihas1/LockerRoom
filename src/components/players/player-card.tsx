@@ -26,11 +26,7 @@ export function PlayerCard({ player, priority }: { player: Player; priority?: bo
             />
           </div>
         </ViewTransition>
-        <div className="absolute inset-0 bg-linear-to-t from-black via-black/10 to-transparent" />
-        {player.jerseyNumber !== null ? (
-          <span className="num pointer-events-none absolute end-3 top-1 text-6xl font-black text-white/15">{player.jerseyNumber}</span>
-        ) : null}
-        <div className="absolute inset-x-0 bottom-0 p-3">
+        <div className="absolute inset-x-0 bottom-0 bg-black/70 p-3">
           <div className="flex items-center gap-2">
             {player.jerseyNumber !== null ? (
               <span className="num rounded-md bg-team px-1.5 py-0.5 text-sm font-black text-black">#{player.jerseyNumber}</span>
@@ -50,7 +46,6 @@ export function PlayerCard({ player, priority }: { player: Player; priority?: bo
       </div>
       {player.quote ? (
         <p className="m-3 rounded-xl rounded-ss-none bg-surface-2 px-3 py-2 text-xs font-semibold">
-          <span aria-hidden>💬 </span>
           <span data-user-content>{player.quote}</span>
         </p>
       ) : player.description ? (

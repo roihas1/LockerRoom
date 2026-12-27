@@ -327,28 +327,17 @@ export function PracticeSession({ diagram, title }: { diagram: PlayDiagram; titl
   if (mode === "challenge" && challengeDone) {
     return (
       <div className="motion-safe:animate-fade-up space-y-4">
-        <div className="card relative overflow-hidden border-win/40 bg-win/10 p-6 text-center sm:p-8">
-          <div
-            className="pointer-events-none absolute inset-0 opacity-40"
-            style={{
-              background:
-                "radial-gradient(ellipse 80% 60% at 50% 0%, color-mix(in oklab, var(--color-win) 45%, transparent), transparent 70%)",
-            }}
-            aria-hidden
-          />
-          <p className="relative text-4xl" aria-hidden>
-            🏀
-          </p>
-          <h2 className="relative mt-3 font-display text-3xl font-black text-win md:text-4xl">
+        <div className="card border-win/40 bg-win/10 p-6 text-center sm:p-8">
+          <h2 className="font-display text-3xl font-black text-win md:text-4xl">
             {he.training.practice.finishTitle}
           </h2>
-          <p className="relative mt-2 text-lg font-semibold">
+          <p className="mt-2 text-lg font-semibold">
             {finishBlurb(Math.min(correctCount, challengeStepsTotal), challengeStepsTotal)}
           </p>
-          <p data-user-content className="relative mt-1 text-muted">
+          <p data-user-content className="mt-1 text-muted">
             {title}
           </p>
-          <p className="relative mt-5 text-sm text-muted">
+          <p className="mt-5 text-sm text-muted">
             {he.training.practice.scoreLabel}{" "}
             <Ratio
               current={Math.min(correctCount, challengeStepsTotal)}
@@ -356,7 +345,7 @@ export function PracticeSession({ diagram, title }: { diagram: PlayDiagram; titl
               className="text-2xl font-black text-text"
             />
           </p>
-          <div className="relative mt-6 flex flex-wrap justify-center gap-2">
+          <div className="mt-6 flex flex-wrap justify-center gap-2">
             <Button type="button" onClick={startChallenge}>
               {he.training.practice.playAgain}
             </Button>

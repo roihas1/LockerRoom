@@ -167,8 +167,7 @@ export function TrendChart({
               stroke={s.color}
               strokeWidth={s.style === "dashed" ? 2 : 2.5}
               strokeDasharray={s.style === "dashed" ? "5 4" : undefined}
-              strokeLinecap="round"
-              strokeLinejoin="round"
+              strokeLinejoin="miter"
               opacity={s.style === "dashed" ? 0.75 : 1}
             />
           ))}
@@ -179,10 +178,11 @@ export function TrendChart({
                 const isActive = i === activeIndex;
                 return (
                   <g key={points[i]!.id}>
-                    <circle
-                      cx={x}
-                      cy={y}
-                      r={isActive ? 6 : 4}
+                    <rect
+                      x={x - (isActive ? 6 : 4)}
+                      y={y - (isActive ? 6 : 4)}
+                      width={isActive ? 12 : 8}
+                      height={isActive ? 12 : 8}
                       fill={isActive ? primary.color : "var(--color-surface)"}
                       stroke={primary.color}
                       strokeWidth={2}
@@ -232,7 +232,7 @@ export function TrendChart({
           <li key={s.key} className="inline-flex items-center gap-1.5">
             <span
               aria-hidden
-              className="inline-block h-0.5 w-4 rounded-full"
+              className="inline-block h-0.5 w-4"
               style={{
                 backgroundColor: s.color,
                 backgroundImage:

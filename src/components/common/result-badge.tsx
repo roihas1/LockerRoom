@@ -14,5 +14,7 @@ export function ResultBadge({ game }: { game: Pick<Game, "status" | "teamScore" 
   if (result === "loss") return <Badge tone="loss">{he.result.loss}</Badge>;
   if (game.status === "live") return <LiveBadge />;
   if (game.status === "postponed" || game.status === "cancelled") return <Badge tone="warning">{gameStatusLabels[game.status]}</Badge>;
+  // Scheduled is the default case, and the date on screen already says so.
+  if (game.status === "scheduled") return null;
   return <Badge>{gameStatusLabels[game.status]}</Badge>;
 }

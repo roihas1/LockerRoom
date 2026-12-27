@@ -31,12 +31,16 @@ export function IbbaSyncPanel({ lastRun }: { lastRun: IbbaSyncRun | null }) {
       </div>
       <p className="text-muted">{he.admin.ibbaSync.hint}</p>
       {lastRun ? (
-        <p className="text-xs text-muted">
-          {he.admin.ibbaSync.lastRun}: {formatShortDate(lastRun.ranAt)} {formatTime(lastRun.ranAt)}
-          {lastRun.error ? ` · ${he.admin.ibbaSync.error}: ${lastRun.error}` : null}
-          {!lastRun.error && lastRun.changes.length
-            ? ` · ${he.admin.ibbaSync.changes(lastRun.changes.length)}`
-            : null}
+        <p className="flex flex-wrap gap-x-3 text-xs text-muted">
+          <span>
+            {he.admin.ibbaSync.lastRun}: {formatShortDate(lastRun.ranAt)} {formatTime(lastRun.ranAt)}
+          </span>
+          {lastRun.error ? (
+            <span className="text-loss">
+              {he.admin.ibbaSync.error}: {lastRun.error}
+            </span>
+          ) : null}
+          {!lastRun.error && lastRun.changes.length ? <span>{he.admin.ibbaSync.changes(lastRun.changes.length)}</span> : null}
         </p>
       ) : (
         <p className="text-xs text-muted">{he.admin.ibbaSync.never}</p>

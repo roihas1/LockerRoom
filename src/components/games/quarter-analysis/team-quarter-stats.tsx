@@ -26,7 +26,7 @@ export function TeamQuarterStats({ rows }: { rows: { period: number; totals: Tea
   const total = (key: Row["key"]) => rows.reduce((sum, r) => sum + r.totals[key], 0);
 
   return (
-    <div className="card overflow-x-auto">
+    <div className="card scroll-fade-x scrollbar-none">
       <table className="w-full min-w-[320px] text-sm" aria-label={he.live.analysis.teamSummary}>
         <thead>
           <tr className="text-xs text-muted">

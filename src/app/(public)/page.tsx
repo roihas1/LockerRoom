@@ -66,11 +66,11 @@ export default async function HomePage() {
   const hot = computeHotPlayer(ctx.games, ctx.lines);
   const recent = [...ctx.completed].reverse().slice(0, siteConfig.recentGamesCount);
 
-  const nextCard = next ? <NextGameCard game={next} team={team} /> : <EmptyState emoji="📅" title={he.empty.upcoming.title} text={he.empty.upcoming.text} />;
+  const nextCard = next ? <NextGameCard game={next} team={team} /> : <EmptyState title={he.empty.upcoming.title} text={he.empty.upcoming.text} />;
   const lastCard = last ? (
     <LastGameCard game={last} team={team} potg={potg} potgLine={lastLines.find((l) => l.playerId === potg?.id)} />
   ) : (
-    <EmptyState emoji="🏀" title={he.empty.games.title} text={he.empty.games.text} />
+    <EmptyState title={he.empty.games.title} text={he.empty.games.text} />
   );
 
   const sections: Record<SectionKey, ReactNode> = {
@@ -82,10 +82,12 @@ export default async function HomePage() {
         </div>
       ) : (
         <section className="space-y-4">
-          <p className="font-display text-xl font-black text-team motion-safe:animate-fade-up">
-            <span aria-hidden>{mode === "gameDay" ? (next?.status === "live" ? "🔴 " : "🏀 ") : "📣 "}</span>
-            {mode === "gameDay" ? (next?.status === "live" ? he.live.badge : he.home.gameDay) : he.home.postGame}
-          </p>
+          {/* A live card already carries its own badge. */}
+          {mode === "gameDay" && next?.status === "live" ? null : (
+            <p className="font-display text-xl font-black motion-safe:animate-fade-up">
+              {mode === "gameDay" ? he.home.gameDay : he.home.postGame}
+            </p>
+          )}
           {mode === "gameDay" ? nextCard : lastCard}
           {mode === "gameDay" && last ? <div className="opacity-80">{lastCard}</div> : null}
         </section>
@@ -100,19 +102,19 @@ export default async function HomePage() {
     teamStats: ctx.statCompleted.length ? (
       <section>
         <SectionHeader title={he.home.teamStats} href="/stats" linkLabel={he.home.allStats} />
-        <TeamStatsStrip averages={teamSeasonAverages(ctx.games, ctx.lines)} wins={rec.wins} />
+        <TeamStatsStrip averages={teamSeasonAverages(ctx.games, ctx.lines)} />
       </section>
     ) : null,
     hotPlayer: hot ? (
       <section>
-        <SectionHeader title={he.home.hotPlayer} href="/stats" linkLabel={he.home.allStats} icon={<span aria-hidden>🔥</span>} />
-        <HotPlayerCard hot={hot} player={ctx.playersById.get(hot.playerId)} compact />
+        <SectionHeader title={he.home.hotPlayer} href="/stats" linkLabel={he.home.allStats} />
+        <HotPlayerCard hot={hot} player={ctx.playersById.get(hot.playerId)} />
       </section>
     ) : null,
     leaders: leaders.length ? (
       <section>
         <SectionHeader title={he.home.leaders} href="/stats?view=leaders" linkLabel={he.home.allStats} />
-        <div className="flex snap-x gap-3 overflow-x-auto pb-2 scrollbar-none md:grid md:grid-cols-3 md:overflow-visible lg:grid-cols-5">
+        <div className="flex snap-x gap-3 overflow-x-auto pb-2 scrollbar-none md:grid md:grid-cols-3 md:overflow-visible lg:grid-cols-4">
           {leaders.map((b) => (
             <div key={b.category} className="w-64 shrink-0 snap-start md:w-auto">
               <LeaderCard board={b} playersById={ctx.playersById} compact />
@@ -123,7 +125,7 @@ export default async function HomePage() {
     ) : null,
     plays: plays.length ? (
       <section>
-        <SectionHeader title={he.home.trainingPlays} href="/plays" linkLabel={he.home.allPlays} icon={<span aria-hidden>🏀</span>} />
+        <SectionHeader title={he.home.trainingPlays} href="/plays" linkLabel={he.home.allPlays} />
         <PlayGrid plays={plays.slice(0, HOME_PLAYS_LIMIT)} />
       </section>
     ) : null,

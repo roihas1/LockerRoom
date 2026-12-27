@@ -1,26 +1,28 @@
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import type { ReactNode } from "react";
+import { InfoTip } from "@/components/common/info-tip";
 
 export function SectionHeader({
   title,
   href,
   linkLabel,
-  icon,
+  help,
   as: Tag = "h2",
 }: {
   title: string;
   href?: string;
   linkLabel?: string;
-  icon?: ReactNode;
+  /** Secondary explanation, shown behind a "?" next to the title. */
+  help?: string;
   as?: "h1" | "h2" | "h3";
 }) {
   return (
     <div className="mb-3 flex items-end justify-between gap-3">
-      <Tag className="flex items-center gap-2 font-display text-xl font-extrabold md:text-2xl">
-        {icon}
-        {title}
-      </Tag>
+      <div className="flex items-center gap-1.5">
+        <Tag className="font-display text-xl font-extrabold md:text-2xl">{title}</Tag>
+        {help ? <InfoTip label={title} text={help} /> : null}
+      </div>
       {href && linkLabel ? (
         <Link href={href} className="flex items-center gap-0.5 text-sm font-semibold text-team hover:underline">
           {linkLabel}

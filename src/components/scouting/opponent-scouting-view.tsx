@@ -1,3 +1,4 @@
+import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import { EmptyState } from "@/components/common/empty-state";
 import { ResultBadge } from "@/components/common/result-badge";
@@ -36,7 +37,7 @@ export function OpponentScoutingView({ bundle }: { bundle: ScoutingBundle }) {
       </header>
 
       <section>
-        <SectionHeader title={he.scoutingPage.recentResults} />
+        <SectionHeader title={he.scoutingPage.recentResults} help={he.scoutingPage.ibbaSource} />
         {bundle.recentResults.length ? (
           <ul className="card divide-y divide-border/60 text-sm">
             {bundle.recentResults.map((r) => (
@@ -50,9 +51,8 @@ export function OpponentScoutingView({ bundle }: { bundle: ScoutingBundle }) {
             ))}
           </ul>
         ) : (
-          <EmptyState emoji="📋" title={he.empty.scoutingResults.title} text={he.empty.scoutingResults.text} />
+          <EmptyState title={he.empty.scoutingResults.title} text={he.empty.scoutingResults.text} />
         )}
-        <p className="mt-2 text-xs text-muted">{he.scoutingPage.ibbaSource}</p>
       </section>
 
       <section>
@@ -60,16 +60,17 @@ export function OpponentScoutingView({ bundle }: { bundle: ScoutingBundle }) {
         {bundle.headToHead.length ? (
           <ul className="card divide-y divide-border/60 text-sm">
             {bundle.headToHead.map((g) => (
-              <li key={g.id} className="flex items-center justify-between gap-2 px-4 py-3">
-                <Link href={`/games/${g.id}`} className="font-semibold hover:text-team">
-                  {formatShortDate(g.tipoffAt)}
+              <li key={g.id}>
+                <Link href={`/games/${g.id}`} className="flex items-center justify-between gap-2 px-4 py-3 hover:bg-surface-2">
+                  <span className="font-semibold">{formatShortDate(g.tipoffAt)}</span>
+                  <span className="inline-flex items-center gap-2">
+                    <ResultBadge game={g} />
+                    <bdi dir="ltr" className="num font-bold">
+                      {scoreLeftToRight(g)}
+                    </bdi>
+                    <ChevronLeft className="size-4 text-muted" aria-hidden />
+                  </span>
                 </Link>
-                <span className="inline-flex items-center gap-2">
-                  <ResultBadge game={g} />
-                  <bdi dir="ltr" className="num font-bold">
-                    {scoreLeftToRight(g)}
-                  </bdi>
-                </span>
               </li>
             ))}
           </ul>
@@ -108,7 +109,7 @@ export function OpponentScoutingView({ bundle }: { bundle: ScoutingBundle }) {
             </table>
           </div>
         ) : (
-          <EmptyState emoji="👀" title={he.empty.scoutingPlayers.title} text={he.empty.scoutingPlayers.text} />
+          <EmptyState title={he.empty.scoutingPlayers.title} text={he.empty.scoutingPlayers.text} />
         )}
       </section>
 
@@ -120,11 +121,11 @@ export function OpponentScoutingView({ bundle }: { bundle: ScoutingBundle }) {
             {bundle.coachNotes.keyPlayers.length ? (
               <ul className="space-y-2">
                 {bundle.coachNotes.keyPlayers.map((p) => (
-                  <li key={`${p.name}-${p.number ?? ""}`} data-user-content>
+                  <li key={`${p.name}-${p.number ?? ""}`} data-user-content className="flex flex-wrap items-baseline gap-x-3">
                     <span className="font-bold">{p.name}</span>
-                    {p.number ? <span className="num"> #{p.number}</span> : null}
-                    {p.position ? ` · ${p.position}` : null}
-                    {p.note ? <span className="text-muted"> — {p.note}</span> : null}
+                    {p.number ? <span className="num">#{p.number}</span> : null}
+                    {p.position ? <span>{p.position}</span> : null}
+                    {p.note ? <span className="basis-full text-muted">{p.note}</span> : null}
                   </li>
                 ))}
               </ul>

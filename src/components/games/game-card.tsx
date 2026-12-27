@@ -20,16 +20,14 @@ export function GameCard({ game, teamShortName, compact = false }: { game: Game;
     <div
       className={cn(
         "card group relative overflow-hidden transition-colors hover:border-team/50",
-        result === "win" && "border-s-4 border-s-win",
-        result === "loss" && "border-s-4 border-s-loss",
         isLive && "border-loss/50 ring-1 ring-loss/30",
       )}
     >
       <Link href={`/games/${game.id}`} className="block p-4">
         <div className="mb-3 flex items-center justify-between gap-2 text-xs text-muted">
-          <span className="font-semibold">
-            {kind ? `${kind} · ` : null}
-            {homeAwayLabels[game.homeAway]}
+          <span className="flex gap-2 font-semibold">
+            {kind ? <span>{kind}</span> : null}
+            <span>{homeAwayLabels[game.homeAway]}</span>
           </span>
           <ResultBadge game={game} />
         </div>

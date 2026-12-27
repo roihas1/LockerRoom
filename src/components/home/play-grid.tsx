@@ -19,11 +19,12 @@ export function PlayGrid({ plays }: { plays: Exercise[] }) {
                 alt=""
                 sizes="(min-width: 1024px) 16vw, 33vw"
               />
-              <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/20 to-transparent" />
               {play.video ? (
-                <Play className="absolute end-2.5 top-2.5 size-5 fill-white text-white drop-shadow" aria-hidden />
+                <span className="absolute end-2 top-2 rounded-full bg-black/70 p-1.5">
+                  <Play className="size-4 fill-white text-white" aria-hidden />
+                </span>
               ) : null}
-              <p data-user-content className="absolute inset-x-0 bottom-0 p-2.5 font-display text-sm leading-tight font-extrabold text-white">
+              <p data-user-content className="absolute inset-x-0 bottom-0 bg-black/70 p-2.5 font-display text-sm leading-tight font-extrabold text-white">
                 {play.title}
               </p>
             </div>

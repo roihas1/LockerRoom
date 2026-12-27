@@ -47,7 +47,11 @@ export function MilestoneCatalog({ className }: { className?: string }) {
         {milestoneStatOrder.map((stat) => (
           <li key={stat} className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
             <span className="w-20 shrink-0 text-xs font-semibold">{statLabel[stat]}</span>
-            <span className="num text-xs text-muted">{seasonTotalThresholds[stat].map(formatInt).join(" · ")}</span>
+            <span className="num flex flex-wrap gap-x-3 text-xs text-muted">
+              {seasonTotalThresholds[stat].map((t) => (
+                <span key={t}>{formatInt(t)}</span>
+              ))}
+            </span>
           </li>
         ))}
       </ul>
@@ -69,10 +73,7 @@ export function PlayerMilestoneBalls({ aggregate }: { aggregate: PlayerAggregate
   if (!hasAny) {
     return (
       <section>
-        <header className="mb-2">
-          <h2 className="font-display text-xl font-extrabold md:text-2xl">{copy.playerTitle}</h2>
-          <p className="text-xs text-muted">{copy.playerSubtitle}</p>
-        </header>
+        <h2 className="mb-2 font-display text-xl font-extrabold md:text-2xl">{copy.playerTitle}</h2>
         <p className="text-sm text-muted">{copy.empty}</p>
         <MilestoneCatalog className="mt-3" />
       </section>
@@ -82,10 +83,7 @@ export function PlayerMilestoneBalls({ aggregate }: { aggregate: PlayerAggregate
   return (
     <section>
       <header className="mb-3 flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <h2 className="font-display text-xl font-extrabold md:text-2xl">{copy.playerTitle}</h2>
-          <p className="text-xs text-muted">{copy.playerSubtitle}</p>
-        </div>
+        <h2 className="font-display text-xl font-extrabold md:text-2xl">{copy.playerTitle}</h2>
         <p className="num text-sm font-bold text-team">{copy.ofTotal(earned, total)}</p>
       </header>
 
@@ -134,13 +132,7 @@ export function MilestoneBallsRace({
 
   return (
     <section>
-      <header className="mb-3">
-        <h2 className="flex items-center gap-2 font-display text-xl font-extrabold md:text-2xl">
-          <span aria-hidden>🏀</span>
-          {copy.title}
-        </h2>
-        <p className="text-xs text-muted">{copy.subtitle}</p>
-      </header>
+      <h2 className="mb-3 font-display text-xl font-extrabold md:text-2xl">{copy.title}</h2>
 
       <ol className="card divide-y divide-border overflow-hidden">
         {leaders.map((row, i) => {
@@ -160,9 +152,7 @@ export function MilestoneBallsRace({
                 {nextLabel ? (
                   <span className="hidden text-[11px] text-muted sm:inline">{copy.next(nextLabel)}</span>
                 ) : null}
-                <span className="num shrink-0 text-sm font-black text-team" title={copy.balls(row.balls)}>
-                  🏀 {copy.ballsShort(row.balls)}
-                </span>
+                <span className="num shrink-0 text-sm font-black text-team">{copy.balls(row.balls)}</span>
               </Link>
             </li>
           );
@@ -171,18 +161,5 @@ export function MilestoneBallsRace({
 
       <MilestoneCatalog className="mt-3" />
     </section>
-  );
-}
-
-/** Tiny chip for the players table. */
-export function BallCountChip({ balls }: { balls: number }) {
-  if (balls <= 0) return null;
-  return (
-    <span className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-team">
-      <span aria-hidden>🏀</span>
-      <bdi dir="ltr" className="num">
-        {he.statsPage.milestoneBalls.ballsShort(balls)}
-      </bdi>
-    </span>
   );
 }

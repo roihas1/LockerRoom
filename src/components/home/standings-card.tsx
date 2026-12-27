@@ -16,8 +16,7 @@ export function StandingsCard({ table }: { table: LeagueTable }) {
       className="card group block overflow-hidden transition-colors hover:border-team/50"
       aria-label={`${he.home.standings.title}: ${started ? he.home.standings.place(us.rank, total) : he.home.standings.notStarted}`}
     >
-      <div className="flex items-center justify-between gap-4 p-4 pb-3">
-        <div>
+      <div className="p-4 pb-3">
           <p className="text-xs font-semibold text-muted">{he.home.standings.title}</p>
           {started ? (
             <p className="font-display text-2xl font-black">
@@ -27,18 +26,9 @@ export function StandingsCard({ table }: { table: LeagueTable }) {
           ) : (
             <p className="font-display text-lg font-extrabold">{he.home.standings.notStarted}</p>
           )}
-        </div>
-        {started ? (
-          <div className="text-center">
-            <bdi dir="ltr" className="num block text-xl font-black">
-              {us.l}-{us.w}
-            </bdi>
-            <span className="text-[11px] text-muted">{he.stats.record}</span>
-          </div>
-        ) : null}
       </div>
 
-      <ol className="border-y border-border/60 text-sm">
+      <ol className="text-sm">
         {around.rows.map((r) => (
           <li
             key={r.teamId}

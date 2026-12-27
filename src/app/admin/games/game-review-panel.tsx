@@ -112,7 +112,7 @@ export function GameReviewPanel({
               <form action={publishRoast}>
                 <input type="hidden" name="gameId" value={gameId} />
                 <input type="hidden" name="postId" value={roast.id} />
-                <Button type="submit" size="sm" disabled={demo || publishRoastPending}>
+                <Button type="submit" variant="secondary" size="sm" disabled={demo || publishRoastPending}>
                   {he.fun.roast.publish}
                 </Button>
               </form>

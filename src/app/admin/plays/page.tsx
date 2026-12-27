@@ -29,7 +29,7 @@ export default async function AdminTrainingPage() {
                 </span>
                 <div className="flex items-center gap-2 text-sm">
                   <span className="text-muted">{exerciseCategoryLabels[ex.category]}</span>
-                  <Badge tone={ex.isPublished ? "win" : "neutral"}>{ex.isPublished ? he.admin.published : he.admin.draft}</Badge>
+                  {ex.isPublished ? null : <Badge tone="warning">{he.admin.draft}</Badge>}
                 </div>
               </Link>
             </li>

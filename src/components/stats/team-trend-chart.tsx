@@ -39,7 +39,7 @@ export function TeamTrendChart({ points }: { points: TeamTrendPoint[] }) {
         },
         {
           key: "rollingScored",
-          label: `${he.statsPage.trends.rolling} · ${he.statsPage.trends.scored}`,
+          label: `${he.statsPage.trends.rolling} (${he.statsPage.trends.scored})`,
           values: points.map((p) => p.rollingTeamScore),
           style: "dashed" as const,
           color: "muted" as const,
@@ -55,7 +55,7 @@ export function TeamTrendChart({ points }: { points: TeamTrendPoint[] }) {
   }, [points]);
 
   if (points.length < 2) {
-    return <EmptyState emoji="📈" title={he.statsPage.trends.teamTitle} text={he.statsPage.trends.emptyTeam} />;
+    return <EmptyState title={he.statsPage.trends.teamTitle} text={he.statsPage.trends.emptyTeam} />;
   }
   if (!chart) return null;
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { Star } from "lucide-react";
 import Link from "next/link";
 import { Fragment, useState } from "react";
 import { SortableTh } from "@/components/stats/sortable-th";
@@ -23,7 +24,6 @@ type ColKey = "player" | "pts" | "reb" | "ast" | "stl" | "blk" | "to" | "pir" | 
 type Col = {
   key: Exclude<ColKey, "player">;
   label: string;
-  abbr: string;
   value: (l: StatLine, scoring: ScoringFromEvents) => string;
   sortValue: (l: StatLine, scoring: ScoringFromEvents) => number | null;
   has: (lines: StatLine[], fromEvents: boolean) => boolean;
@@ -40,18 +40,17 @@ const manualShooting =
 const fromEventsOnly = (_lines: StatLine[], fromEvents: boolean) => fromEvents;
 
 const columns: Col[] = [
-  { key: "pts", label: he.stats.points, abbr: "PTS", value: (l) => formatInt(l.points), sortValue: (l) => l.points, has: always, total: (t) => formatInt(t.points) },
-  { key: "reb", label: he.stats.rebounds, abbr: "REB", value: (l) => formatInt(l.rebounds), sortValue: (l) => l.rebounds, has: always, total: (t) => formatInt(t.rebounds) },
-  { key: "ast", label: he.stats.assists, abbr: "AST", value: (l) => formatInt(l.assists), sortValue: (l) => l.assists, has: always, total: (t) => formatInt(t.assists) },
-  { key: "stl", label: he.stats.steals, abbr: "STL", value: (l) => formatInt(l.steals), sortValue: (l) => l.steals, has: anyRecorded("steals"), total: (t) => formatInt(t.steals) },
-  { key: "blk", label: he.stats.blocks, abbr: "BLK", value: (l) => formatInt(l.blocks), sortValue: (l) => l.blocks, has: anyRecorded("blocks"), total: (t) => formatInt(t.blocks) },
-  { key: "to", label: he.stats.turnovers, abbr: "TO", value: (l) => formatInt(l.turnovers), sortValue: (l) => l.turnovers, has: anyRecorded("turnovers"), total: (t) => formatInt(t.turnovers) },
-  { key: "pir", label: he.stats.pir, abbr: "PIR", value: (l) => formatInt(computePir(l)), sortValue: (l) => computePir(l), has: always, total: (t) => formatInt(t.pir) },
-  { key: "pf", label: he.stats.fouls, abbr: "PF", value: (l) => formatInt(l.fouls), sortValue: (l) => l.fouls, has: anyRecorded("fouls"), total: (t) => formatInt(t.fouls) },
+  { key: "pts", label: he.stats.points, value: (l) => formatInt(l.points), sortValue: (l) => l.points, has: always, total: (t) => formatInt(t.points) },
+  { key: "reb", label: he.stats.rebounds, value: (l) => formatInt(l.rebounds), sortValue: (l) => l.rebounds, has: always, total: (t) => formatInt(t.rebounds) },
+  { key: "ast", label: he.stats.assists, value: (l) => formatInt(l.assists), sortValue: (l) => l.assists, has: always, total: (t) => formatInt(t.assists) },
+  { key: "stl", label: he.stats.steals, value: (l) => formatInt(l.steals), sortValue: (l) => l.steals, has: anyRecorded("steals"), total: (t) => formatInt(t.steals) },
+  { key: "blk", label: he.stats.blocks, value: (l) => formatInt(l.blocks), sortValue: (l) => l.blocks, has: anyRecorded("blocks"), total: (t) => formatInt(t.blocks) },
+  { key: "to", label: he.stats.turnovers, value: (l) => formatInt(l.turnovers), sortValue: (l) => l.turnovers, has: anyRecorded("turnovers"), total: (t) => formatInt(t.turnovers) },
+  { key: "pir", label: he.stats.pir, value: (l) => formatInt(computePir(l)), sortValue: (l) => computePir(l), has: always, total: (t) => formatInt(t.pir) },
+  { key: "pf", label: he.stats.fouls, value: (l) => formatInt(l.fouls), sortValue: (l) => l.fouls, has: anyRecorded("fouls"), total: (t) => formatInt(t.fouls) },
   {
     key: "twoEvt",
     label: he.live.twos,
-    abbr: he.live.twosAbbr,
     value: (_l, s) => formatInt(s.two),
     sortValue: (_l, s) => s.two,
     has: fromEventsOnly,
@@ -60,7 +59,6 @@ const columns: Col[] = [
   {
     key: "threeEvt",
     label: he.stats.three,
-    abbr: "3PT",
     value: (_l, s) => formatInt(s.three),
     sortValue: (_l, s) => s.three,
     has: fromEventsOnly,
@@ -69,7 +67,6 @@ const columns: Col[] = [
   {
     key: "ftEvt",
     label: he.stats.ft,
-    abbr: "FT",
     value: (_l, s) => formatInt(s.ft),
     sortValue: (_l, s) => s.ft,
     has: fromEventsOnly,
@@ -78,7 +75,6 @@ const columns: Col[] = [
   {
     key: "fg",
     label: he.stats.fg,
-    abbr: "FG",
     value: (l) => formatSplit(l.fgMade, l.fgAttempted),
     sortValue: (l) => splitSortValue(l.fgMade, l.fgAttempted),
     has: manualShooting("fgAttempted"),
@@ -87,7 +83,6 @@ const columns: Col[] = [
   {
     key: "3pt",
     label: he.stats.three,
-    abbr: "3PT",
     value: (l) => formatSplit(l.threeMade, l.threeAttempted),
     sortValue: (l) => splitSortValue(l.threeMade, l.threeAttempted),
     has: manualShooting("threeAttempted"),
@@ -96,7 +91,6 @@ const columns: Col[] = [
   {
     key: "ft",
     label: he.stats.ft,
-    abbr: "FT",
     value: (l) => formatSplit(l.ftMade, l.ftAttempted),
     sortValue: (l) => splitSortValue(l.ftMade, l.ftAttempted),
     has: manualShooting("ftAttempted"),
@@ -147,15 +141,14 @@ export function BoxScoreTable({
 
   return (
     <div className="card overflow-hidden">
-      {fromEvents ? <p className="border-b border-border px-3 py-2 text-[11px] text-muted">{he.live.scoringFromEvents}</p> : null}
-      <div className="overflow-x-auto scrollbar-none">
+      <div className="scroll-fade-x scrollbar-none">
         <table className="w-full min-w-max border-collapse text-sm">
           <caption className="sr-only">{he.games.boxScore}</caption>
           <thead>
             <tr className="border-b border-border bg-surface-2 text-xs text-muted">
               <SortableTh label={he.games.player} active={sort === "player"} dir={dir} onSort={() => cycleSort("player")} align="start" sticky />
               {visible.map((c) => (
-                <SortableTh key={c.key} label={c.label} abbr={c.abbr} active={sort === c.key} dir={dir} onSort={() => cycleSort(c.key)} />
+                <SortableTh key={c.key} label={c.label} active={sort === c.key} dir={dir} onSort={() => cycleSort(c.key)} />
               ))}
             </tr>
           </thead>
@@ -172,7 +165,7 @@ export function BoxScoreTable({
                       <span data-user-content className="max-w-32 truncate">
                         {p?.name ?? ""}
                       </span>
-                      {isPotg ? <span aria-hidden>⭐</span> : null}
+                      {isPotg ? <Star className="size-3.5 shrink-0 fill-current text-warning" aria-label={he.games.playerOfGame} /> : null}
                     </Link>
                   </th>
                   {visible.map((c) => (
@@ -180,8 +173,8 @@ export function BoxScoreTable({
                       key={c.key}
                       className={cn(
                         "num px-2.5 py-2.5 text-center",
-                        c.key === sort && "font-bold text-team",
-                        c.key === "pts" && sort !== "pts" && "font-bold text-text",
+                        c.key === "pts" && "font-bold",
+                        c.key === sort && "text-team",
                       )}
                     >
                       <bdi dir="ltr">{c.value(l, scoring)}</bdi>
@@ -207,7 +200,6 @@ export function BoxScoreTable({
           </tfoot>
         </table>
       </div>
-      {visible.length > 4 ? <p className="border-t border-border px-3 py-2 text-[11px] text-muted md:hidden">{he.games.scrollHint}</p> : null}
     </div>
   );
 }

@@ -73,7 +73,7 @@ export function ActionGallery({ media, className, columns = 3 }: { media: Media[
                 {m.caption ? (
                   <span
                     data-user-content
-                    className="absolute inset-x-0 bottom-0 truncate bg-linear-to-t from-black/80 to-transparent px-2 pt-6 pb-1.5 text-start text-xs font-medium"
+                    className="absolute inset-x-0 bottom-0 truncate bg-black/70 px-2 py-1.5 text-start text-xs font-medium"
                   >
                     {m.caption}
                   </span>

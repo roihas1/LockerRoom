@@ -18,10 +18,21 @@ function acceptAttr(accept: Accept): string {
   return uploadLimits[accept].mimeTypes.join(",");
 }
 
-function hintFor(accept: Accept): string {
-  if (accept === "image") return `${he.upload.supportedImages} · ${he.upload.maxSize(uploadLimits.image.maxBytes / MB)}`;
-  if (accept === "video") return `${he.upload.supportedVideos} · ${he.upload.maxSize(uploadLimits.video.maxBytes / MB)}`;
-  return `${he.upload.supportedImages} · ${he.upload.supportedVideos}`;
+function UploadLimitsHint({ accept }: { accept: Accept }) {
+  const parts =
+    accept === "any"
+      ? [he.upload.supportedImages, he.upload.supportedVideos]
+      : [
+          accept === "image" ? he.upload.supportedImages : he.upload.supportedVideos,
+          he.upload.maxSize(uploadLimits[accept].maxBytes / MB),
+        ];
+  return (
+    <p className="flex flex-wrap gap-x-3 text-xs text-muted">
+      {parts.map((part) => (
+        <span key={part}>{part}</span>
+      ))}
+    </p>
+  );
 }
 
 async function readDimensions(file: File): Promise<{ width: number | null; height: number | null; durationSeconds: number | null }> {
@@ -216,7 +227,7 @@ export function MediaUploadField({
             </Button>
           ) : null}
         </div>
-        <p className="text-xs text-muted">{hintFor(accept)}</p>
+        <UploadLimitsHint accept={accept} />
         <Status progress={progress} error={error} />
       </div>
     </div>
@@ -283,7 +294,7 @@ export function MediaGalleryField({
             if (uploaded) onItemsChange([...items, uploaded]);
           }}
         />
-        <p className="text-xs text-muted">{hintFor("any")}</p>
+        <UploadLimitsHint accept="any" />
         <Status progress={progress} error={error ?? removeError} />
       </div>
     </div>

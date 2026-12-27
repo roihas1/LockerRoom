@@ -37,7 +37,7 @@ export function VideoPlayer({ media, className, sizes = "(min-width: 768px) 50vw
     >
       <Image src={poster} alt="" fill sizes={sizes} unoptimized={isSvg(poster)} className="object-cover opacity-80 transition-opacity group-hover:opacity-100" />
       <span className="absolute inset-0 flex items-center justify-center">
-        <span className="flex size-16 items-center justify-center rounded-full bg-team text-black shadow-glow transition-transform motion-safe:group-hover:scale-105">
+        <span className="flex size-16 items-center justify-center rounded-full bg-team text-black transition-transform motion-safe:group-hover:scale-105">
           <Play className="size-7 translate-x-px fill-current" aria-hidden />
         </span>
       </span>

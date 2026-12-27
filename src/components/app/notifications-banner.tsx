@@ -8,7 +8,6 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { he } from "@/config/strings";
 import { announcePushChange, enablePush, readTopics } from "@/lib/push/client";
-import { cn } from "@/lib/utils/cn";
 import { stateAfterFailedEnable } from "./notifications-toggle";
 import { usePushState } from "./use-push-state";
 
@@ -54,7 +53,7 @@ export function NotificationsBanner() {
   return (
     <section
       aria-label={he.app.notifications}
-      className="relative mb-5 overflow-hidden rounded-2xl border border-team/40 bg-linear-to-l from-team/20 via-team/10 to-transparent p-4 md:mb-8"
+      className="relative mb-5 overflow-hidden rounded-2xl border border-team/40 bg-team/10 p-4 md:mb-8"
     >
       <button
         type="button"
@@ -65,14 +64,9 @@ export function NotificationsBanner() {
         <X className="size-4" />
       </button>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <div className="flex items-start gap-3 pe-6 sm:flex-1">
-          <span className="grid size-11 shrink-0 place-items-center rounded-full bg-team/20 text-team">
-            <BellRing className={cn("size-5", !pending && "motion-safe:animate-wiggle")} aria-hidden />
-          </span>
-          <div className="min-w-0">
-            <p className="font-display text-base font-extrabold">{he.app.banner.title}</p>
-            <p className="text-sm text-muted">{he.app.banner.text}</p>
-          </div>
+        <div className="min-w-0 pe-6 sm:flex-1">
+          <p className="font-display text-base font-extrabold">{he.app.banner.title}</p>
+          <p className="text-sm text-muted">{he.app.banner.text}</p>
         </div>
         <div className="flex items-center gap-2 sm:shrink-0">
           <Button onClick={enable} disabled={pending} className="flex-1 sm:flex-none">

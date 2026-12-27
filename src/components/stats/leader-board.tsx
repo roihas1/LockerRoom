@@ -14,10 +14,7 @@ export function LeaderCard({ board, playersById, compact = false }: { board: Boa
   const leader = playersById.get(top.playerId);
   return (
     <section className="card overflow-hidden">
-      <h3 className="flex items-center gap-2 border-b border-border px-4 py-3 font-display font-bold">
-        <span aria-hidden>{meta.emoji}</span>
-        {meta.label}
-      </h3>
+      <h3 className="border-b border-border px-4 py-3 font-display font-bold">{meta.label}</h3>
       <Link href={`/players/${top.playerId}`} className="flex items-center gap-3 p-4 hover:bg-surface-2">
         <div className="relative size-14 shrink-0 overflow-hidden rounded-full bg-surface-3 ring-2 ring-team/60">
           <MediaImage media={leader?.photo} fallback="/placeholders/player.svg" alt={leader ? he.media.playerPhoto(leader.name) : ""} sizes="56px" />

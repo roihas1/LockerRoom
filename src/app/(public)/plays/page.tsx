@@ -18,7 +18,7 @@ export default async function TrainingPage({ searchParams }: PageProps<"/plays">
 
   return (
     <>
-      <PageHeader title={he.training.title} subtitle={he.training.subtitle} />
+      <PageHeader title={he.training.title} />
       <FilterChips
         label={he.admin.exerciseForm.category}
         items={[
@@ -35,7 +35,7 @@ export default async function TrainingPage({ searchParams }: PageProps<"/plays">
           ))}
         </ul>
       ) : (
-        <EmptyState emoji="📋" title={he.empty.exercises.title} text={he.empty.exercises.text} />
+        <EmptyState title={he.empty.exercises.title} text={he.empty.exercises.text} />
       )}
     </>
   );

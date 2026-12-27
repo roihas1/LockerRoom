@@ -19,7 +19,7 @@ export default async function AdminCoachesPage() {
       {coaches.length === 0 ? (
         <p className="text-muted">{he.admin.noItems}</p>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-border">
+        <div className="scroll-fade-x scrollbar-none rounded-2xl border border-border">
           <table className="w-full min-w-[32rem] text-sm">
             <thead className="bg-surface-2 text-muted">
               <tr>

@@ -22,7 +22,7 @@ import { computeLeaders, countPotgByPlayer, minGamesForLeaders } from "@/lib/sta
 import { computeShameAwards } from "@/lib/stats/shame";
 import { buildTeamTrend, computeHotPlayer } from "@/lib/stats/trends";
 import { cn } from "@/lib/utils/cn";
-import { formatAverage, formatInt, formatPercent } from "@/lib/utils/numbers";
+import { formatAverage } from "@/lib/utils/numbers";
 import { firstParam } from "@/lib/utils/params";
 
 export const metadata: Metadata = { title: he.statsPage.title };
@@ -50,7 +50,7 @@ export default async function StatsPage({ searchParams }: PageProps<"/stats">) {
 
   return (
     <>
-      <PageHeader title={he.statsPage.title} subtitle={ctx.season ? he.home.season(ctx.season.name) : undefined} />
+      <PageHeader title={he.statsPage.title} subtitle={ctx.season && ctx.seasons.length < 2 ? he.home.season(ctx.season.name) : undefined} />
       <SeasonSelect seasons={ctx.seasons} current={ctx.season} basePath="/stats" extraParams={{ view }} />
 
       <nav aria-label={he.statsPage.title} className="sticky top-[calc(3.5rem+var(--safe-top))] z-30 -mx-4 mt-3 mb-6 border-b border-border bg-bg px-4 md:top-[calc(4rem+var(--safe-top))]">
@@ -74,7 +74,7 @@ export default async function StatsPage({ searchParams }: PageProps<"/stats">) {
       </nav>
 
       {ctx.completed.length === 0 ? (
-        <EmptyState emoji="📊" title={he.empty.stats.title} text={he.empty.stats.text} />
+        <EmptyState title={he.empty.stats.title} text={he.empty.stats.text} />
       ) : view === "overview" ? (
         <Overview ctx={ctx} href={href} />
       ) : view === "players" ? (
@@ -145,26 +145,20 @@ function Overview({ ctx, href }: { ctx: Ctx; href: (params: Record<string, strin
 
       <div className="space-y-6 border-t border-border pt-8">
         <SectionHeader title={he.statsPage.classicOverview} />
-        <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
-          <StatTile value={`${rec.losses}-${rec.wins}`} label={he.stats.record} sublabel="L-W" size="lg" />
-          <StatTile value={formatAverage(avg.ppg)} label={he.stats.pointsFor} sublabel="PPG" size="lg" />
-          <StatTile value={formatAverage(avg.oppPpg)} label={he.stats.pointsAgainst} size="lg" />
-          <StatTile value={formatInt(avg.gp)} label={he.stats.gamesPlayed} sublabel="GP" size="lg" />
+        <div className="grid grid-cols-3 gap-2">
+          <StatTile value={`${rec.losses}-${rec.wins}`} label={he.stats.record} size="lg" className="px-1" />
+          <StatTile value={formatAverage(avg.ppg)} label={he.stats.pointsFor} size="lg" className="px-1" />
+          <StatTile value={formatAverage(avg.oppPpg)} label={he.stats.pointsAgainst} size="lg" className="px-1" />
         </div>
         {hot ? (
           <section>
-            <SectionHeader title={he.statsPage.hotPlayer.title} icon={<span aria-hidden>🔥</span>} />
+            <SectionHeader title={he.statsPage.hotPlayer.title} />
             <HotPlayerCard hot={hot} player={ctx.playersById.get(hot.playerId)} />
           </section>
         ) : null}
         <section>
           <SectionHeader title={he.statsPage.teamAverages} />
-          <TeamStatsStrip averages={avg} wins={rec.wins} />
-          {avg.ftPct !== null ? (
-            <div className="mt-2 grid grid-cols-3 gap-2">
-              <StatTile value={formatPercent(avg.ftPct)} label={he.stats.ftPct} sublabel="FT%" size="sm" />
-            </div>
-          ) : null}
+          <TeamStatsStrip averages={avg} detail />
         </section>
         {teamTrend.length >= 2 ? (
           <section>
@@ -185,8 +179,7 @@ function Leaders({ ctx, limit = 5 }: { ctx: Ctx; limit?: number }) {
   });
   return (
     <section>
-      <SectionHeader title={he.statsPage.leaders} />
-      <p className="-mt-2 mb-3 text-xs text-muted">{he.statsPage.minGames(minGamesForLeaders(ctx.statCompleted.length))}</p>
+      <SectionHeader title={he.statsPage.leaders} help={he.statsPage.minGames(minGamesForLeaders(ctx.statCompleted.length))} />
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {boards.map((b) => (
           <LeaderCard key={b.category} board={b} playersById={ctx.playersById} />

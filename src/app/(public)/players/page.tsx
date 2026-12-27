@@ -13,10 +13,10 @@ export default async function RosterPage() {
   const [players, coaches] = await Promise.all([data.getPlayers(), data.getCoaches()]);
   return (
     <>
-      <PageHeader title={he.roster.title} subtitle={he.roster.subtitle} />
+      <PageHeader title={he.roster.title} />
       {coaches.length ? (
         <section className="mb-8">
-          <SectionHeader title={he.roster.coachesTitle} icon={<span aria-hidden>📋</span>} />
+          <SectionHeader title={he.roster.coachesTitle} />
           <ul className="grid gap-3 md:grid-cols-2">
             {coaches.map((c) => (
               <li key={c.id}>
@@ -28,7 +28,7 @@ export default async function RosterPage() {
       ) : null}
       {players.length ? (
         <section>
-          {coaches.length ? <SectionHeader title={he.roster.playersTitle} icon={<span aria-hidden>🏀</span>} /> : null}
+          {coaches.length ? <SectionHeader title={he.roster.playersTitle} /> : null}
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {players.map((p, i) => (
               <li key={p.id}>
@@ -38,7 +38,7 @@ export default async function RosterPage() {
           </ul>
         </section>
       ) : (
-        <EmptyState emoji="👥" title={he.empty.roster.title} text={he.empty.roster.text} />
+        <EmptyState title={he.empty.roster.title} text={he.empty.roster.text} />
       )}
     </>
   );

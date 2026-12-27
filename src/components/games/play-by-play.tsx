@@ -23,16 +23,6 @@ import type { GameEvent, GamePeriod, Player } from "@/types/domain";
 const PAGE_SIZE = 40;
 const FLASH_MS = 1600;
 
-const eventEmoji: Record<GameEvent["kind"], string> = {
-  points: "🏀",
-  rebound: "🙌",
-  assist: "🎯",
-  steal: "🥷",
-  block: "🚫",
-  turnover: "😬",
-  opponent_points: "🛡️",
-};
-
 function eventLabel(event: GameEvent): string {
   const labels = he.live.event;
   switch (event.kind) {
@@ -100,7 +90,6 @@ export function PlayByPlay({ events, players, periods = [] }: { events: GameEven
     <div className="space-y-3">
       {hasUs || hasThem || showCounting ? (
         <div className="space-y-3">
-          <p className="text-xs text-muted">{he.live.scoringFromEvents}</p>
           {hasUs || showCounting ? (
             <ScoringRow title={he.live.scoringUs} scoring={hasUs ? us : null} counting={showCounting ? counting : null} />
           ) : null}
@@ -112,8 +101,11 @@ export function PlayByPlay({ events, players, periods = [] }: { events: GameEven
           if (row.kind === "period") {
             const { period } = row;
             return (
-              <li key={`period-${period.period}`} className="bg-surface-2 px-4 py-2 text-center text-xs font-bold text-muted">
-                {he.live.periodDivider(periodName(period.period), period.teamScore, period.opponentScore)}
+              <li key={`period-${period.period}`} className="flex justify-center gap-3 bg-surface-2 px-4 py-2 text-xs font-bold text-muted">
+                <span>{he.live.periodDivider(periodName(period.period))}</span>
+                <span className="num text-text">
+                  {period.teamScore}–{period.opponentScore}
+                </span>
               </li>
             );
           }
@@ -132,7 +124,6 @@ export function PlayByPlay({ events, players, periods = [] }: { events: GameEven
               )}
             >
               <span className="num w-12 shrink-0 text-xs text-muted">{formatTime(event.createdAt)}</span>
-              <span aria-hidden>{eventEmoji[event.kind]}</span>
               <span data-user-content={!isOpponent || undefined} className="min-w-0 flex-1 font-semibold text-text">
                 {callout}
               </span>
@@ -161,8 +152,6 @@ export function PlayByPlay({ events, players, periods = [] }: { events: GameEven
             {he.live.showMore}
           </button>
         </div>
-      ) : events.length > PAGE_SIZE ? (
-        <p className="text-center text-xs text-muted">{he.live.showingOf(events.length, events.length)}</p>
       ) : null}
     </div>
   );
@@ -183,16 +172,16 @@ function ScoringRow({
       <div className={cn("grid gap-2", scoring && counting ? "grid-cols-3 sm:grid-cols-6" : "grid-cols-3")}>
         {scoring ? (
           <>
-            <StatTile value={formatInt(scoring.ft)} label={he.stats.ft} sublabel="FT" size="sm" />
-            <StatTile value={formatInt(scoring.two)} label={he.live.twos} sublabel={he.live.twosAbbr} size="sm" />
-            <StatTile value={formatInt(scoring.three)} label={he.stats.three} sublabel="3PT" size="sm" />
+            <StatTile value={formatInt(scoring.ft)} label={he.stats.ft} size="sm" />
+            <StatTile value={formatInt(scoring.two)} label={he.live.twos} size="sm" />
+            <StatTile value={formatInt(scoring.three)} label={he.stats.three} size="sm" />
           </>
         ) : null}
         {counting ? (
           <>
-            <StatTile value={formatInt(counting.rebounds)} label={he.stats.reboundsLong} sublabel="REB" size="sm" />
-            <StatTile value={formatInt(counting.assists)} label={he.stats.assistsLong} sublabel="AST" size="sm" />
-            <StatTile value={formatInt(counting.turnovers)} label={he.stats.turnoversLong} sublabel="TO" size="sm" />
+            <StatTile value={formatInt(counting.rebounds)} label={he.stats.reboundsLong} size="sm" />
+            <StatTile value={formatInt(counting.assists)} label={he.stats.assistsLong} size="sm" />
+            <StatTile value={formatInt(counting.turnovers)} label={he.stats.turnoversLong} size="sm" />
           </>
         ) : null}
       </div>

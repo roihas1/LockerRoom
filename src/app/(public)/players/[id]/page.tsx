@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BackLink } from "@/components/common/back-link";
-import { EmptyState } from "@/components/common/empty-state";
 import { MediaImage } from "@/components/common/media-image";
 import { ShareButton } from "@/components/common/share-button";
 import { SectionHeader } from "@/components/common/section-header";
@@ -15,6 +14,7 @@ import { PlayerMilestoneBalls } from "@/components/stats/milestone-balls";
 import { PlayerGameLogTable } from "@/components/stats/player-game-log-table";
 import { PlayerTrendChart } from "@/components/stats/player-trend-chart";
 import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
 import { positionLabels } from "@/config/labels";
 import { he } from "@/config/strings";
 import { getData } from "@/lib/data";
@@ -96,7 +96,7 @@ export default async function PlayerPage({ params }: PageProps<"/players/[id]">)
       <div className="space-y-8">
         <BackLink href="/players" label={he.roster.title} />
 
-        <header className="card court-bg relative grid overflow-hidden md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        <header className="card relative grid overflow-hidden md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
           <div className="relative aspect-4/5 md:aspect-auto md:min-h-96">
             <ViewTransition name={`player-photo-${player.id}`} share="morph" default="none">
               <div className="absolute inset-0">
@@ -109,36 +109,27 @@ export default async function PlayerPage({ params }: PageProps<"/players/[id]">)
                 />
               </div>
             </ViewTransition>
-            <div className="absolute inset-0 bg-linear-to-t from-bg via-transparent to-transparent md:bg-linear-to-l" />
           </div>
-          <div className="relative -mt-24 space-y-4 p-5 md:mt-0 md:self-center md:p-8">
+          <div className="space-y-4 p-5 md:self-center md:p-8">
             {player.jerseyNumber !== null ? (
               <span className="num block text-6xl leading-none font-black text-team md:text-8xl">#{player.jerseyNumber}</span>
             ) : null}
             <h1 data-user-content className="font-display text-4xl leading-tight font-black md:text-5xl">
               {player.name}
             </h1>
-            <div className="flex flex-wrap items-center gap-2">
-              {player.position ? <Badge tone="team">{positionLabels[player.position]}</Badge> : null}
-              {player.heightCm ? <Badge>{he.roster.heightCm(player.heightCm)}</Badge> : null}
-              {player.teamRole ? (
-                <Badge>
-                  <span data-user-content>{player.teamRole}</span>
-                </Badge>
-              ) : null}
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-semibold text-muted">
+              {player.position ? <span>{positionLabels[player.position]}</span> : null}
+              {player.heightCm ? <span>{he.roster.heightCm(player.heightCm)}</span> : null}
+              {player.teamRole ? <span data-user-content>{player.teamRole}</span> : null}
               {!player.isActive ? <Badge tone="warning">{he.roster.inactive}</Badge> : null}
             </div>
             <div className="flex flex-wrap items-center gap-2">
               {agg.gp >= 1 ? (
-                <Link
-                  href={`/players/${player.id}/wrapped`}
-                  className="inline-flex items-center gap-2 rounded-full bg-linear-to-l from-team to-fuchsia-500 px-4 py-2 text-sm font-extrabold text-black shadow-lg transition-transform motion-safe:hover:scale-105"
-                >
-                  <span aria-hidden>🎬</span>
+                <Link href={`/players/${player.id}/wrapped`} className={buttonVariants({ size: "sm" })}>
                   {he.fun.wrapped.cta}
                 </Link>
               ) : null}
-              <ShareButton path={`/players/${player.id}`} text={shareMessage.player(player, team)} className="rounded-full" />
+              <ShareButton path={`/players/${player.id}`} text={shareMessage.player(player, team)} />
             </div>
             {player.nickname || player.hashtag ? (
               <p className="flex flex-wrap items-baseline gap-x-3 font-display text-xl font-bold text-team-2">
@@ -151,14 +142,13 @@ export default async function PlayerPage({ params }: PageProps<"/players/[id]">)
               </p>
             ) : null}
             {player.description ? (
-              <p data-user-content className="max-w-prose text-text/85">
+              <p data-user-content className="text-text/85">
                 {player.description}
               </p>
             ) : null}
             {player.intro ? (
-              <figure className="max-w-prose rounded-2xl border border-team/40 bg-team/10 p-4">
-                <figcaption className="mb-1 text-xs font-bold text-team">
-                  <span aria-hidden>🎤 </span>
+              <figure>
+                <figcaption className="mb-1 text-xs font-semibold text-muted">
                   {he.roster.intro}
                 </figcaption>
                 <blockquote data-user-content className="font-display text-lg leading-snug font-extrabold">
@@ -182,28 +172,21 @@ export default async function PlayerPage({ params }: PageProps<"/players/[id]">)
           </dl>
         ) : null}
 
-        <section>
-          <SectionHeader title={he.roster.seasonAverages} />
-          {agg.gp ? (
+        {agg.gp ? (
+          <section>
+            <SectionHeader title={he.roster.seasonAverages} />
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              <StatTile value={formatAverage(agg.ppg)} label={he.stats.pointsLong} sublabel="PPG" size="lg" />
-              <StatTile value={formatAverage(agg.rpg)} label={he.stats.reboundsLong} sublabel="RPG" size="lg" />
-              <StatTile value={formatAverage(agg.apg)} label={he.stats.assistsLong} sublabel="APG" size="lg" />
-              <StatTile
-                value={agg.three.attempted ? formatPercent(agg.three.pct) : formatInt(agg.gp)}
-                label={agg.three.attempted ? he.stats.threePct : he.stats.gamesPlayed}
-                sublabel={agg.three.attempted ? "3PT%" : "GP"}
-                size="lg"
-              />
-              {agg.steals.games ? <StatTile value={formatAverage(agg.steals.perGame)} label={he.stats.stealsLong} sublabel="SPG" size="sm" /> : null}
-              {agg.blocks.games ? <StatTile value={formatAverage(agg.blocks.perGame)} label={he.stats.blocksLong} sublabel="BPG" size="sm" /> : null}
-              {agg.fg.attempted ? <StatTile value={formatPercent(agg.fg.pct)} label={he.stats.fgPct} sublabel="FG%" size="sm" /> : null}
-              {agg.ft.attempted ? <StatTile value={formatPercent(agg.ft.pct)} label={he.stats.ftPct} sublabel="FT%" size="sm" /> : null}
+              <StatTile value={formatAverage(agg.ppg)} label={he.stats.pointsLong} size="lg" />
+              <StatTile value={formatAverage(agg.rpg)} label={he.stats.reboundsLong} size="lg" />
+              <StatTile value={formatAverage(agg.apg)} label={he.stats.assistsLong} size="lg" />
+              {agg.three.attempted ? <StatTile value={formatPercent(agg.three.pct)} label={he.stats.threePct} size="lg" /> : null}
+              {agg.steals.games ? <StatTile value={formatAverage(agg.steals.perGame)} label={he.stats.stealsLong} size="sm" /> : null}
+              {agg.blocks.games ? <StatTile value={formatAverage(agg.blocks.perGame)} label={he.stats.blocksLong} size="sm" /> : null}
+              {agg.fg.attempted ? <StatTile value={formatPercent(agg.fg.pct)} label={he.stats.fgPct} size="sm" /> : null}
+              {agg.ft.attempted ? <StatTile value={formatPercent(agg.ft.pct)} label={he.stats.ftPct} size="sm" /> : null}
             </div>
-          ) : (
-            <EmptyState emoji="📊" title={he.empty.stats.title} text={he.empty.stats.text} />
-          )}
-        </section>
+          </section>
+        ) : null}
 
         {agg.gp ? (
           <section>
@@ -215,13 +198,10 @@ export default async function PlayerPage({ params }: PageProps<"/players/[id]">)
               <StatTile value={formatInt(agg.assists)} label={he.stats.assistsLong} size="sm" />
             </div>
             {showEventScoring ? (
-              <div className="mt-3 space-y-1.5">
-                <p className="text-xs text-muted">{he.live.scoringFromEvents}</p>
-                <div className="grid grid-cols-3 gap-2">
-                  <StatTile value={formatInt(seasonScoring.ft)} label={he.stats.ft} sublabel="FT" size="sm" />
-                  <StatTile value={formatInt(seasonScoring.two)} label={he.live.twos} sublabel={he.live.twosAbbr} size="sm" />
-                  <StatTile value={formatInt(seasonScoring.three)} label={he.stats.three} sublabel="3PT" size="sm" />
-                </div>
+              <div className="mt-2 grid grid-cols-3 gap-2">
+                  <StatTile value={formatInt(seasonScoring.ft)} label={he.stats.ft} size="sm" />
+                  <StatTile value={formatInt(seasonScoring.two)} label={he.live.twos} size="sm" />
+                  <StatTile value={formatInt(seasonScoring.three)} label={he.stats.three} size="sm" />
               </div>
             ) : null}
           </section>
@@ -231,7 +211,7 @@ export default async function PlayerPage({ params }: PageProps<"/players/[id]">)
 
         {highs.length ? (
           <section>
-            <SectionHeader title={he.roster.seasonHighs} icon={<span aria-hidden>🔥</span>} />
+            <SectionHeader title={he.roster.seasonHighs} />
             <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
               {highs.map((h) => {
                 const g = gamesById.get(h.gameId);
@@ -257,7 +237,7 @@ export default async function PlayerPage({ params }: PageProps<"/players/[id]">)
 
         {trend.length >= 2 ? (
           <section>
-            <SectionHeader title={he.roster.trend} icon={<span aria-hidden>📈</span>} />
+            <SectionHeader title={he.roster.trend} />
             <PlayerTrendChart points={trend} />
           </section>
         ) : null}
@@ -278,7 +258,7 @@ export default async function PlayerPage({ params }: PageProps<"/players/[id]">)
 
         {media.length ? (
           <section>
-            <SectionHeader title={he.roster.actionShots} icon={<span aria-hidden>📸</span>} />
+            <SectionHeader title={he.roster.actionShots} />
             <ActionGallery media={media} />
           </section>
         ) : null}

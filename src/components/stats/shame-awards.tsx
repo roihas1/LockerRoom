@@ -3,7 +3,7 @@ import { MediaImage } from "@/components/common/media-image";
 import { SectionHeader } from "@/components/common/section-header";
 import { PlayerTag } from "@/components/players/player-tag";
 import { he } from "@/config/strings";
-import { shameEmoji, type ShameAward, type ShameCategory } from "@/lib/stats/shame";
+import type { ShameAward, ShameCategory } from "@/lib/stats/shame";
 import { cn } from "@/lib/utils/cn";
 import { formatAverage, formatInt, formatPercent } from "@/lib/utils/numbers";
 import type { Player } from "@/types/domain";
@@ -26,8 +26,7 @@ export function ShameAwards({ awards, playersById }: { awards: ShameAward[]; pla
   if (!awards.length) return null;
   return (
     <section>
-      <SectionHeader title={he.fun.shameTitle} icon={<span aria-hidden>🏆</span>} />
-      <p className="-mt-2 mb-3 text-xs text-muted">{he.fun.shameSubtitle}</p>
+      <SectionHeader title={he.fun.shameTitle} />
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {awards.map((a, i) => {
           const player = playersById.get(a.playerId);
@@ -41,9 +40,6 @@ export function ShameAwards({ awards, playersById }: { awards: ShameAward[]; pla
                 tilts[i % tilts.length],
               )}
             >
-              <span className="text-4xl motion-safe:animate-wiggle" aria-hidden>
-                {shameEmoji[a.category]}
-              </span>
               <div className="min-w-0 flex-1">
                 <p className="font-display font-extrabold text-warning">{copy.label}</p>
                 <p className="flex items-baseline gap-2">

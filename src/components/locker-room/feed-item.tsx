@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronLeft, Pin, Play } from "lucide-react";
+import { ChevronLeft, Pin, Play, Trophy } from "lucide-react";
 import { MediaImage } from "@/components/common/media-image";
 import { ShareButton } from "@/components/common/share-button";
 import { ActionGallery } from "@/components/media/action-gallery";
@@ -11,18 +11,6 @@ import { he } from "@/config/strings";
 import { cn } from "@/lib/utils/cn";
 import { formatShortDate } from "@/lib/utils/dates";
 import type { FeedItem as FeedItemData } from "@/types/domain";
-
-const typeEmoji: Record<FeedItemData["type"], string> = {
-  announcement: "📣",
-  photo: "📸",
-  video: "🎥",
-  funny_moment: "😂",
-  quote: "🗣",
-  highlight: "🔥",
-  award: "🏆",
-  play: "📋",
-  milestone: "🎖️",
-};
 
 /** Where a feed card leads: plays already link to their play page from the card body. */
 export function feedItemHref(item: FeedItemData): string {
@@ -54,7 +42,6 @@ export function FeedItem({
       {linked ? <Link href={feedItemHref(item)} aria-label={item.title ?? he.locker.openPost} className="absolute inset-0 z-0" /> : null}
       <header className={cn("flex items-center justify-between gap-2 px-4 pt-4 text-xs text-muted", layer)}>
         <span className="flex flex-wrap items-center gap-1.5 font-semibold">
-          <span aria-hidden>{typeEmoji[item.type]}</span>
           {postTypeLabels[item.type]}
           {item.isPinned ? (
             <Badge tone="team" className="ms-1">
@@ -64,7 +51,6 @@ export function FeedItem({
           ) : null}
           {funniest ? (
             <Badge tone="warning" className="ms-1">
-              <span aria-hidden>😂</span>
               {he.fun.reactions.funniest}
             </Badge>
           ) : null}
@@ -74,7 +60,7 @@ export function FeedItem({
         </time>
       </header>
       <div className={cn("p-4 pt-3", layer)}>{renderBody(item, compact)}</div>
-      <footer className={cn("flex flex-wrap items-center justify-between gap-2 border-t border-border px-4 py-2.5 text-xs", layer)}>
+      <footer className={cn("flex flex-wrap items-center justify-between gap-2 px-4 pb-3 text-xs", layer)}>
         <ReactionBar postId={item.id} initial={item.reactions} />
         {item.game ? (
           <Link href={`/games/${item.game.id}`} className="font-semibold text-team hover:underline">
@@ -119,18 +105,17 @@ function renderBody(item: FeedItemData, compact: boolean) {
   if (item.type === "milestone") {
     const player = item.milestonePlayer;
     return (
-      <div className="flex items-center gap-4 rounded-2xl bg-linear-to-l from-warning/15 to-transparent p-3">
+      <div className="flex items-center gap-4">
         <div className="relative size-16 shrink-0 overflow-hidden rounded-2xl bg-surface-2">
           {player ? (
             <MediaImage media={player.photo} fallback="/placeholders/player.svg" alt={he.media.playerPhoto(player.name)} sizes="64px" />
           ) : (
-            <span className="flex size-full items-center justify-center text-3xl" aria-hidden>
-              🏆
+            <span className="flex size-full items-center justify-center text-warning" aria-hidden>
+              <Trophy className="size-7" />
             </span>
           )}
         </div>
         <div className="min-w-0 space-y-1">
-          <p className="text-xs font-bold text-warning">{he.milestones.title}</p>
           <h3 data-user-content className="font-display text-lg leading-snug font-extrabold">
             {item.title}
           </h3>
@@ -172,10 +157,10 @@ function renderBody(item: FeedItemData, compact: boolean) {
           ) : null}
         </div>
         <div className="space-y-1">
-          <p className="text-xs font-semibold text-team">{exerciseCategoryLabels[play.category]}</p>
           <h3 data-user-content className="font-display text-lg font-extrabold">
             {play.title}
           </h3>
+          <p className="text-xs text-muted">{exerciseCategoryLabels[play.category]}</p>
           {play.description ? (
             <p data-user-content className={cn("text-sm leading-relaxed text-muted", compact && "line-clamp-2")}>
               {play.description}
@@ -211,11 +196,8 @@ function renderBody(item: FeedItemData, compact: boolean) {
   if (feedItemIsRoast(item) && item.body) {
     return (
       <div className="space-y-3">
-        {item.title ? (
-          <h3 data-user-content className="font-display text-lg font-extrabold">
-            {item.title}
-          </h3>
-        ) : null}
+        {/* The stored title is a fixed key with an emoji in it, so show the plain heading instead. */}
+        <h3 className="font-display text-lg font-extrabold">{he.fun.roast.sectionTitle}</h3>
         <RoastBody
           body={item.body}
           compact={compact}

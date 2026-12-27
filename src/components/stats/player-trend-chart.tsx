@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { EmptyState } from "@/components/common/empty-state";
 import { TrendChart } from "@/components/stats/trend-chart";
 import { he } from "@/config/strings";
@@ -11,6 +11,7 @@ import {
   type PlayerTrendPoint,
 } from "@/lib/stats/trends";
 import { formatAverage, formatInt } from "@/lib/utils/numbers";
+import { useUrlChoice } from "@/lib/utils/use-url-choice";
 
 const METRICS: PlayerTrendMetric[] = ["points", "rebounds", "assists", "pir"];
 
@@ -19,7 +20,8 @@ function fmt(v: number): string {
 }
 
 export function PlayerTrendChart({ points }: { points: PlayerTrendPoint[] }) {
-  const [metric, setMetric] = useState<PlayerTrendMetric>("points");
+  const [chosen, setMetric] = useUrlChoice("metric", METRICS);
+  const metric = chosen ?? "points";
 
   const chart = useMemo(() => {
     if (points.length < 2) return null;
@@ -47,7 +49,7 @@ export function PlayerTrendChart({ points }: { points: PlayerTrendPoint[] }) {
   }, [points, metric]);
 
   if (points.length < 2) {
-    return <EmptyState emoji="📈" title={he.statsPage.trends.playerTitle} text={he.statsPage.trends.emptyPlayer} />;
+    return <EmptyState title={he.statsPage.trends.playerTitle} text={he.statsPage.trends.emptyPlayer} />;
   }
   if (!chart) return null;
 

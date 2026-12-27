@@ -18,7 +18,7 @@ export default async function ScoutingPage({ searchParams }: PageProps<"/scoutin
 
   return (
     <>
-      <PageHeader title={he.scoutingPage.title} subtitle={he.scoutingPage.subtitle} />
+      <PageHeader title={he.scoutingPage.title} />
       {opponents.length ? (
         <nav aria-label={he.scoutingPage.selectOpponent} className="-mx-4 mb-6 flex gap-2 overflow-x-auto px-4 pb-1 scrollbar-none">
           {opponents.map((name) => (

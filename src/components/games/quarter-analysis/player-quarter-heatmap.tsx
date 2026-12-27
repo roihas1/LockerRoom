@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
 import { he } from "@/config/strings";
 import { periodShortName } from "@/lib/live-stats/periods";
 import { STAT_KEYS, type StatKey, type StatTotals } from "@/lib/stats/quarters";
 import { cn } from "@/lib/utils/cn";
 import { formatInt } from "@/lib/utils/numbers";
+import { useUrlChoice } from "@/lib/utils/use-url-choice";
 import type { Player } from "@/types/domain";
 
 const statLabel: Record<StatKey, string> = {
@@ -32,7 +32,8 @@ export function PlayerQuarterHeatmap({
   periods: number[];
   players: { player: Player; perPeriod: StatTotals[] }[];
 }) {
-  const [stat, setStat] = useState<StatKey>("points");
+  const [chosen, setStat] = useUrlChoice("stat", STAT_KEYS);
+  const stat = chosen ?? "points";
 
   const rows = players
     .map((row) => {
@@ -67,7 +68,7 @@ export function PlayerQuarterHeatmap({
       {rows.length === 0 ? (
         <p className="p-4 text-sm text-muted">{he.live.analysis.noPeriods}</p>
       ) : (
-        <div className="overflow-x-auto">
+        <div className="scroll-fade-x scrollbar-none">
           <table className="w-full min-w-[320px] text-sm" aria-label={he.live.analysis.playersSummary(statLabel[stat])}>
             <thead>
               <tr className="text-xs text-muted">
@@ -92,7 +93,7 @@ export function PlayerQuarterHeatmap({
                   </th>
                   {row.values.map((value, i) => (
                     <td key={periods[i]} className="num px-2 py-2 text-center" style={{ backgroundColor: shade(value, max) }}>
-                      {value > 0 ? formatInt(value) : <span className="text-muted">·</span>}
+                      {value > 0 ? formatInt(value) : <span className="text-muted">0</span>}
                     </td>
                   ))}
                   <td className="num px-3 py-2 text-center font-bold">{formatInt(row.total)}</td>

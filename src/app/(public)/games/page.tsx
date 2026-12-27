@@ -20,7 +20,7 @@ export default async function GamesPage({ searchParams }: PageProps<"/games">) {
 
   return (
     <>
-      <PageHeader title={he.games.title} subtitle={ctx.season ? he.home.season(ctx.season.name) : he.games.subtitle}>
+      <PageHeader title={he.games.title} subtitle={ctx.season && ctx.seasons.length < 2 ? he.home.season(ctx.season.name) : undefined}>
         {ctx.completed.length ? (
           <p className="card px-4 py-2 text-center">
             <span className="block text-[11px] text-muted">{he.stats.record}</span>
@@ -33,7 +33,7 @@ export default async function GamesPage({ searchParams }: PageProps<"/games">) {
       <SeasonSelect seasons={ctx.seasons} current={ctx.season} basePath="/games" />
 
       {ctx.games.length === 0 ? (
-        <EmptyState emoji="🏀" title={he.empty.games.title} text={he.empty.games.text} className="mt-4" />
+        <EmptyState title={he.empty.games.title} text={he.empty.games.text} className="mt-4" />
       ) : (
         <div className="mt-4 space-y-8">
           {upcoming.length ? (
@@ -55,7 +55,7 @@ export default async function GamesPage({ searchParams }: PageProps<"/games">) {
                 ))}
               </div>
             ) : (
-              <EmptyState emoji="⏳" title={he.empty.completedGames.title} text={he.empty.completedGames.text} />
+              <EmptyState title={he.empty.completedGames.title} text={he.empty.completedGames.text} />
             )}
           </section>
         </div>
