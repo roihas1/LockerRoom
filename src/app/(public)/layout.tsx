@@ -21,7 +21,7 @@ export default async function PublicLayout({ children }: { children: ReactNode }
       >
         {he.skipToContent}
       </a>
-      <SiteHeader team={team} />
+      <SiteHeader />
       <main id="main" className="mx-auto w-full max-w-6xl px-4 pt-5 pb-6 md:pt-8 md:pb-16">
         <NotificationsBanner />
         {/* Named ViewTransitions (player/coach photos) stay on those components. A page-wide

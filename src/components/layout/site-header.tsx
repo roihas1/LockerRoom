@@ -1,12 +1,11 @@
 import Link from "next/link";
-import type { Team } from "@/types/domain";
 import { NotificationsBell } from "@/components/app/notifications-banner";
 import { AppMark } from "@/components/common/team-logo";
 import { he } from "@/config/strings";
 import { AdminLink } from "./admin-link";
 import { DesktopNav } from "./desktop-nav";
 
-export function SiteHeader({ team }: { team: Team }) {
+export function SiteHeader() {
   // Solid, unblurred background: Safari 26 only tints the status bar from a sticky top bar without backdrop-filter.
   return (
     <header data-easter-header className="sticky top-0 z-40 border-b border-border/70 bg-bg pt-safe">
@@ -15,12 +14,7 @@ export function SiteHeader({ team }: { team: Team }) {
           <span data-easter-logo className="shrink-0 touch-manipulation select-none [-webkit-touch-callout:none]">
             <AppMark className="size-9" priority />
           </span>
-          <span className="min-w-0 leading-tight">
-            <span data-user-content className="block truncate font-display text-base font-extrabold">
-              {team.name}
-            </span>
-            <span className="block text-[11px] font-semibold text-muted">{he.brandSubtitle}</span>
-          </span>
+          <span className="truncate font-display text-base font-extrabold">{he.brandSubtitle}</span>
         </Link>
         <div className="flex items-center gap-3">
           <DesktopNav />
